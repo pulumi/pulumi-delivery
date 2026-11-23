@@ -36,6 +36,7 @@
         "index.ts",
         "job.ts",
         "manual.ts",
+        "originSource.ts",
         "pipeline.ts",
         "pipelineSource.ts",
         "provider.ts",

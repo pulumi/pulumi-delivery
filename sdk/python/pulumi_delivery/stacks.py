@@ -19,6 +19,7 @@ from .bitbucket_source import BitbucketSource
 from .entire_source import EntireSource
 from .git_hub_source import GitHubSource
 from .git_lab_source import GitLabSource
+from .origin_source import OriginSource
 from .stage import Stage
 from .workflows_runtime import WorkflowsRuntime
 

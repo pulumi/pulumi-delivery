@@ -75,6 +75,11 @@ export const manual: typeof import("./manual").manual = null as any;
 export const manualOutput: typeof import("./manual").manualOutput = null as any;
 utilities.lazyLoad(exports, ["manual","manualOutput"], () => require("./manual"));
 
+export { OriginSourceArgs } from "./originSource";
+export type OriginSource = import("./originSource").OriginSource;
+export const OriginSource: typeof import("./originSource").OriginSource = null as any;
+utilities.lazyLoad(exports, ["OriginSource"], () => require("./originSource"));
+
 export { PipelineArgs } from "./pipeline";
 export type Pipeline = import("./pipeline").Pipeline;
 export const Pipeline: typeof import("./pipeline").Pipeline = null as any;
@@ -138,6 +143,8 @@ const _module = {
                 return new GitLabSource(name, <any>undefined, { urn })
             case "delivery:index:Job":
                 return new Job(name, <any>undefined, { urn })
+            case "delivery:index:OriginSource":
+                return new OriginSource(name, <any>undefined, { urn })
             case "delivery:index:Pipeline":
                 return new Pipeline(name, <any>undefined, { urn })
             case "delivery:index:PipelineSource":

@@ -149,6 +149,10 @@ type EntireSource struct {
 	pulumi.ResourceState
 	Commit pulumi.StringOutput `pulumi:"commit"`
 }
+type OriginSource struct {
+	pulumi.ResourceState
+	Commit pulumi.StringOutput `pulumi:"commit"`
+}
 
 type PipelineSourceArgs struct {
 	// Pipeline is the upstream pipeline as project/stack.
@@ -195,6 +199,7 @@ var sourceKinds = map[string]string{
 	"delivery:index:BitbucketSource":   "bitbucket",
 	"delivery:index:AzureDevOpsSource": "azure_devops",
 	"delivery:index:EntireSource":      "entire",
+	"delivery:index:OriginSource":      "origin",
 }
 
 const (
