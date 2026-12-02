@@ -414,9 +414,14 @@ func (r *EntireSource) Annotate(a infer.Annotator) {
 	a.Describe(&r.Commit, "Commit of the run for this source. It is unknown during registration and preview.")
 }
 
+func (r *OriginSource) Annotate(a infer.Annotator) {
+	a.Describe(r, "Declares a Cursor Origin repository and branch. See GitHubSource. Cursor Origin push events do not list the changed files, so a trigger with paths starts a run on every push.")
+	a.Describe(&r.Commit, "Commit of the run for this source. It is unknown during registration and preview.")
+}
+
 func (r *SourceArgs) Annotate(a infer.Annotator) {
 	a.Describe(r, "Source settings.")
-	a.Describe(&r.Repository, "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository.")
+	a.Describe(&r.Repository, "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository.")
 	a.Describe(&r.Branch, "Branch of the source.")
 	a.Describe(&r.Trigger, "Starts a run when someone pushes to the branch. Set true for every push, or { paths } for pushes that change a matching file. If you omit it, the source is part of the release but never starts a run.")
 }

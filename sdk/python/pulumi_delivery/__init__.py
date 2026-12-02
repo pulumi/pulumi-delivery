@@ -21,6 +21,7 @@ from .git_lab_source import *
 from .http import *
 from .job import *
 from .manual import *
+from .origin_source import *
 from .pipeline import *
 from .pipeline_source import *
 from .provider import *
@@ -53,6 +54,7 @@ _utilities.register(
    "delivery:index:GitHubSource": "GitHubSource",
    "delivery:index:GitLabSource": "GitLabSource",
    "delivery:index:Job": "Job",
+   "delivery:index:OriginSource": "OriginSource",
    "delivery:index:Pipeline": "Pipeline",
    "delivery:index:PipelineSource": "PipelineSource",
    "delivery:index:Stacks": "Stacks",

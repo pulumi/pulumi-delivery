@@ -10,6 +10,7 @@ import com.pulumi.delivery.BitbucketSource;
 import com.pulumi.delivery.EntireSource;
 import com.pulumi.delivery.GitHubSource;
 import com.pulumi.delivery.GitLabSource;
+import com.pulumi.delivery.OriginSource;
 import com.pulumi.delivery.WorkflowsRuntime;
 import com.pulumi.delivery.inputs.ImageArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;

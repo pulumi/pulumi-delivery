@@ -68,6 +68,7 @@ func newProvider() (p.Provider, error) {
 			infer.ComponentF(notInferred[SourceArgs, *BitbucketSource]),
 			infer.ComponentF(notInferred[SourceArgs, *AzureDevOpsSource]),
 			infer.ComponentF(notInferred[SourceArgs, *EntireSource]),
+			infer.ComponentF(notInferred[SourceArgs, *OriginSource]),
 		).
 		WithFunctions(
 			infer.Function(Approval{}),

@@ -68,7 +68,7 @@ export interface GitLabSourceArgs {
      */
     branch: pulumi.Input<string>;
     /**
-     * Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository.
+     * Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository.
      */
     repository: pulumi.Input<string>;
     /**

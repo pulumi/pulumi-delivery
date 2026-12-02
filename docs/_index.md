@@ -28,8 +28,9 @@ Set up the Pulumi integration for your forge.
 - [Bitbucket](https://www.pulumi.com/docs/integrations/version-control/bitbucket/)
 - [Azure DevOps](https://www.pulumi.com/docs/integrations/version-control/azure-devops-integration/)
 - Entire
+- Cursor Origin
 
-Give the integration access to each repository that a source names and to the repository of the pipeline program. Pulumi Cloud picks the integration of your organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository.
+Give the integration access to each repository that a source names and to the repository of the pipeline program. Pulumi Cloud picks the integration of your organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository.
 
 Write the `repository` of a source like this:
 
@@ -38,6 +39,7 @@ Write the `repository` of a source like this:
 - Bitbucket: `workspace/repo`
 - Azure DevOps: `org/project/repo`
 - Entire: `project/repo`, the path after `et/` (or `gh/` for a mirror)
+- Cursor Origin: `namespace/repo`
 
 ### Install the SDK
 
@@ -286,7 +288,7 @@ curl -X POST \
 
 A source without `trigger` is part of the release but never starts a run. Use this for a shared library repository.
 
-Set `trigger: true` on a `GitHubSource`, `GitLabSource`, `BitbucketSource`, `AzureDevOpsSource` or `EntireSource` to start a run on every push to the branch.
+Set `trigger: true` on a `GitHubSource`, `GitLabSource`, `BitbucketSource`, `AzureDevOpsSource`, `EntireSource` or `OriginSource` to start a run on every push to the branch.
 
 Set `trigger: { paths: [...] }` to start a run only when a push changes a file that matches one of the paths:
 
@@ -297,6 +299,8 @@ const app = new delivery.GitHubSource("app", {
     trigger: { paths: ["src/**", "delivery/**"] },
 });
 ```
+
+Cursor Origin push events do not list the changed files, so a `paths` trigger on an `OriginSource` starts a run on every push to the branch.
 
 Set `trigger: true` on a `PipelineSource` to start a run when the named stage of another pipeline deploys a new release. Both pipelines must be in the same organization.
 
