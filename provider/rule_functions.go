@@ -74,8 +74,8 @@ func validateDuration(name, value string) error {
 	if err != nil || duration <= 0 || duration%time.Second != 0 {
 		return fmt.Errorf("rule.%s must be a positive whole-second duration", name)
 	}
-	if name == "interval" && duration < time.Minute {
-		return fmt.Errorf("rule.interval must be at least 60 seconds")
+	if name == "interval" && duration < 10*time.Second {
+		return fmt.Errorf("rule.interval must be at least 10 seconds")
 	}
 	if name == "interval" && duration > time.Hour {
 		return fmt.Errorf("rule.interval must be at most 1 hour")
@@ -92,15 +92,20 @@ func validateDuration(name, value string) error {
 	return nil
 }
 
-// validateWait checks that the timeout of an http rule is at least its interval. It skips a value that is empty
-// or malformed, which validateDuration reports.
-func validateWait(interval, timeout string) error {
-	i, errI := time.ParseDuration(interval)
-	t, errT := time.ParseDuration(timeout)
-	if errI != nil || errT != nil || t >= i {
+// validateWait checks that the timeout of an http rule is at least its interval, and its request timeout at most
+// its interval. It skips a value that is empty or does not parse.
+func validateWait(interval, requestTimeout, timeout string) error {
+	i, err := time.ParseDuration(interval)
+	if err != nil {
 		return nil
 	}
-	return fmt.Errorf("rule.timeout must be at least the interval")
+	if t, err := time.ParseDuration(timeout); err == nil && t < i {
+		return fmt.Errorf("rule.timeout must be at least the interval")
+	}
+	if r, err := time.ParseDuration(requestTimeout); err == nil && r > i {
+		return fmt.Errorf("rule.requestTimeout must be at most the interval")
+	}
+	return nil
 }
 
 // validateRuleValue checks a rule in the raw inputs. It skips what is unknown and looks through secrets, so
@@ -159,8 +164,9 @@ func validateRuleValue(value property.Value, depth int) error {
 			}
 		}
 		interval, _ := text("interval")
+		requestTimeout, _ := text("requestTimeout")
 		timeout, _ := text("timeout")
-		if err := validateWait(interval, timeout); err != nil {
+		if err := validateWait(interval, requestTimeout, timeout); err != nil {
 			return err
 		}
 	case "manual":
@@ -219,7 +225,7 @@ func validateRule(r Rule, d int) error {
 		if err := validateDuration("timeout", r.Timeout); err != nil {
 			return err
 		}
-		return validateWait(r.Interval, r.Timeout)
+		return validateWait(r.Interval, r.RequestTimeout, r.Timeout)
 	case "manual":
 		return nil
 	case "decision":
@@ -359,7 +365,7 @@ func (HTTP) Invoke(ctx context.Context, req infer.FunctionRequest[HTTPArgs]) (in
 		method = &m
 	}
 	if interval == "" {
-		interval = "1m"
+		interval = "30s"
 	}
 	if requestTimeout == "" {
 		requestTimeout = "10s"

@@ -131,7 +131,7 @@ class DecisionResult:
     @pulumi.getter
     def interval(self) -> Optional[_builtins.str]:
         """
-        Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         """
         return pulumi.get(self, "interval")
 
@@ -171,7 +171,7 @@ class DecisionResult:
     @pulumi.getter(name="requestTimeout")
     def request_timeout(self) -> Optional[_builtins.str]:
         """
-        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         """
         return pulumi.get(self, "request_timeout")
 

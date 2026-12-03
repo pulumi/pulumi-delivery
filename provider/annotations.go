@@ -36,8 +36,8 @@ func (r *Rule) Annotate(a infer.Annotator) {
 	a.Describe(&r.Headers, "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.")
 	a.Describe(&r.Body, "HTTP request body, at most 16 KiB. A secret value stays secret.")
 	a.Describe(&r.SuccessExpression, "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.")
-	a.Describe(&r.Interval, "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.")
-	a.Describe(&r.RequestTimeout, "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.")
+	a.Describe(&r.Interval, "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.")
+	a.Describe(&r.RequestTimeout, "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.")
 	a.Describe(&r.Timeout, "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.")
 	a.Describe(&r.Rules, "Child rules for all and any rules. At least one is required.")
 	a.Describe(&r.Description, "Text for the person who continues a manual gate, for example what to check first.")
@@ -129,8 +129,8 @@ func (r *HTTPArgs) Annotate(a infer.Annotator) {
 	a.Describe(&r.Headers, "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.")
 	a.Describe(&r.Body, "HTTP request body, at most 16 KiB. A secret value stays secret.")
 	a.Describe(&r.SuccessExpression, "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required.")
-	a.Describe(&r.Interval, "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.")
-	a.Describe(&r.RequestTimeout, "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.")
+	a.Describe(&r.Interval, "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.")
+	a.Describe(&r.RequestTimeout, "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.")
 	a.Describe(&r.Timeout, "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.")
 }
 

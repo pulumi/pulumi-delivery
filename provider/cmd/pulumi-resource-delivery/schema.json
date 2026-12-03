@@ -200,7 +200,7 @@
         },
         "interval": {
           "type": "string",
-          "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m."
+          "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy."
         },
         "kind": {
           "oneOf": [
@@ -230,7 +230,7 @@
         },
         "requestTimeout": {
           "type": "string",
-          "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s."
+          "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s."
         },
         "rules": {
           "type": "array",
@@ -906,7 +906,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -929,7 +929,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {
@@ -1017,7 +1017,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1040,7 +1040,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {
@@ -1129,7 +1129,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1152,7 +1152,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {
@@ -1251,7 +1251,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1274,7 +1274,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {
@@ -1321,7 +1321,7 @@
           },
           "interval": {
             "type": "string",
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m."
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy."
           },
           "method": {
             "$ref": "#/types/delivery:index:HTTPMethod",
@@ -1333,7 +1333,7 @@
           },
           "requestTimeout": {
             "type": "string",
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s."
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s."
           },
           "successExpression": {
             "type": "string",
@@ -1391,7 +1391,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1414,7 +1414,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {
@@ -1496,7 +1496,7 @@
             "type": "object"
           },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1519,7 +1519,7 @@
             "type": "object"
           },
           "requestTimeout": {
-            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
             "type": "string"
           },
           "rules": {

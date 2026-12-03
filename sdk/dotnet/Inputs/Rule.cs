@@ -70,7 +70,7 @@ namespace Pulumi.Delivery.Inputs
         }
 
         /// <summary>
-        /// Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        /// Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         /// </summary>
         [Input("interval")]
         public string? Interval { get; set; }
@@ -106,7 +106,7 @@ namespace Pulumi.Delivery.Inputs
         }
 
         /// <summary>
-        /// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        /// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         /// </summary>
         [Input("requestTimeout")]
         public string? RequestTimeout { get; set; }

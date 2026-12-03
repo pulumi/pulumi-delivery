@@ -880,3 +880,30 @@ func TestMemberTimeoutKeepsNumbersAndSecrets(t *testing.T) {
 	assert.True(t, unknownEntry.Get("a").IsComputed())
 	assert.Equal(t, 600.0, unknownEntry.Get("b").AsMap().Get("timeout").AsNumber())
 }
+
+func TestHTTPRuleDurationsInSeconds(t *testing.T) {
+	http := property.New(map[string]property.Value{
+		"kind": property.New("http"), "interval": property.New("30s"),
+		"requestTimeout": property.New("5s").WithSecret(true), "timeout": property.New("2h"),
+	})
+	approval := property.New(map[string]property.Value{"kind": property.New("approval"), "timeout": property.New("2h")})
+	when := property.New(map[string]property.Value{
+		"kind":  property.New("all"),
+		"rules": property.New(property.NewArray([]property.Value{http, approval, property.New(property.Computed)})),
+	}).WithSecret(true)
+	inputs := property.NewMap(map[string]property.Value{"when": when})
+
+	got := timeoutsInSeconds(typeStage, inputs).Get("when")
+	assert.True(t, got.Secret())
+	rules := got.AsMap().Get("rules").AsArray().AsSlice()
+	assert.Equal(t, 30.0, rules[0].AsMap().Get("interval").AsNumber())
+	assert.Equal(t, 5.0, rules[0].AsMap().Get("requestTimeout").AsNumber())
+	assert.True(t, rules[0].AsMap().Get("requestTimeout").Secret())
+	assert.Equal(t, 7200.0, rules[0].AsMap().Get("timeout").AsNumber())
+	assert.Equal(t, approval, rules[1])
+	assert.True(t, rules[2].IsComputed())
+
+	unknown := property.NewMap(map[string]property.Value{"when": property.New(property.Computed)})
+	assert.Equal(t, unknown, timeoutsInSeconds(typeStage, unknown))
+	assert.Equal(t, property.NewMap(nil), timeoutsInSeconds(typeStage, property.NewMap(nil)))
+}

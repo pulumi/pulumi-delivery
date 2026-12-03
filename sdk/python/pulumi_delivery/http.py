@@ -130,7 +130,7 @@ class HttpResult:
     @pulumi.getter
     def interval(self) -> Optional[_builtins.str]:
         """
-        Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         """
         return pulumi.get(self, "interval")
 
@@ -170,7 +170,7 @@ class HttpResult:
     @pulumi.getter(name="requestTimeout")
     def request_timeout(self) -> Optional[_builtins.str]:
         """
-        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         """
         return pulumi.get(self, "request_timeout")
 
@@ -248,10 +248,10 @@ def http(body: Optional[_builtins.str] = None,
 
     :param _builtins.str body: HTTP request body, at most 16 KiB. A secret value stays secret.
     :param Mapping[str, _builtins.str] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
-    :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+    :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
     :param 'HTTPMethod' method: HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET.
     :param _builtins.str name: Rule name. Omit it to let Delivery assign one. The console shows the name, so do not put a secret in it.
-    :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+    :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
     :param _builtins.str success_expression: CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == "ok"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required.
     :param _builtins.str timeout: How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.
     :param _builtins.str url: URL to call. Required. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.
@@ -303,10 +303,10 @@ def http_output(body: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
 
     :param _builtins.str body: HTTP request body, at most 16 KiB. A secret value stays secret.
     :param Mapping[str, _builtins.str] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
-    :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+    :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
     :param 'HTTPMethod' method: HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET.
     :param _builtins.str name: Rule name. Omit it to let Delivery assign one. The console shows the name, so do not put a secret in it.
-    :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+    :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
     :param _builtins.str success_expression: CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == "ok"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required.
     :param _builtins.str timeout: How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.
     :param _builtins.str url: URL to call. Required. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.

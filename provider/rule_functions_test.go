@@ -267,7 +267,7 @@ func TestHTTPDefaults(t *testing.T) {
 	rule, err := invokeHTTP(HTTPArgs{})
 	require.NoError(t, err)
 	assert.Equal(t, HTTPMethod("GET"), *rule.Method)
-	assert.Equal(t, "1m", rule.Interval)
+	assert.Equal(t, "30s", rule.Interval)
 	assert.Equal(t, "10s", rule.RequestTimeout)
 	assert.Equal(t, "24h", rule.Timeout)
 
@@ -283,8 +283,8 @@ func TestHTTPLimits(t *testing.T) {
 	for _, tc := range []struct {
 		name, interval, requestTimeout, timeout, method, wantErr string
 	}{
-		{name: "interval 59s", interval: "59s", wantErr: "at least 60 seconds"},
-		{name: "interval 60s", interval: "60s"},
+		{name: "interval 9s", interval: "9s", wantErr: "at least 10 seconds"},
+		{name: "interval 10s", interval: "10s"},
 		{name: "interval 1h", interval: "1h"},
 		{name: "interval 61m", interval: "61m", wantErr: "at most 1 hour"},
 		{name: "interval 90.5s", interval: "90.5s", wantErr: "whole-second"},
@@ -292,6 +292,8 @@ func TestHTTPLimits(t *testing.T) {
 		{name: "requestTimeout 1s", requestTimeout: "1s"},
 		{name: "requestTimeout 20s", requestTimeout: "20s"},
 		{name: "requestTimeout 21s", requestTimeout: "21s", wantErr: "at most 20 seconds"},
+		{name: "requestTimeout above interval", interval: "10s", requestTimeout: "11s", wantErr: "at most the interval"},
+		{name: "requestTimeout equals interval", interval: "10s", requestTimeout: "10s"},
 		{name: "timeout 59s", timeout: "59s", wantErr: "at least 1 minute"},
 		{name: "timeout 1m", timeout: "1m"},
 		{name: "timeout 168h", timeout: "168h"},

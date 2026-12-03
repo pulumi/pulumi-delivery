@@ -50,7 +50,7 @@ public final class DecisionResult {
      */
     private @Nullable Map<String,String> headers;
     /**
-     * @return Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+     * @return Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
      * 
      */
     private @Nullable String interval;
@@ -75,7 +75,7 @@ public final class DecisionResult {
      */
     private @Nullable Map<String,DecisionQuestion> questions;
     /**
-     * @return Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+     * @return Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
      * 
      */
     private @Nullable String requestTimeout;
@@ -144,7 +144,7 @@ public final class DecisionResult {
         return this.headers == null ? Map.of() : this.headers;
     }
     /**
-     * @return Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+     * @return Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
      * 
      */
     public Optional<String> interval() {
@@ -179,7 +179,7 @@ public final class DecisionResult {
         return this.questions == null ? Map.of() : this.questions;
     }
     /**
-     * @return Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+     * @return Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
      * 
      */
     public Optional<String> requestTimeout() {

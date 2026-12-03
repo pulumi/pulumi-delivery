@@ -575,8 +575,8 @@ Use `httpOutput()` when a header or the body is a secret, for example `headers: 
 | `method` | `GET` (default), `POST`, `PUT`, `PATCH` or `HEAD`. |
 | `headers` | At most 50 headers and 8 KiB in total. Each name can appear once, and names compare without case. Pulumi Cloud sets some headers itself and refuses them: `Host`, `Content-Length`, `Connection`, `Keep-Alive`, `Proxy-Authenticate`, `Proxy-Authorization`, `TE`, `Trailer`, `Transfer-Encoding` and `Upgrade`. Values can be secrets. |
 | `body` | At most 16 KiB. It can be a secret. |
-| `interval` | Time between checks, a Go duration of whole seconds from `60s` to `1h`. The default is `1m`. |
-| `requestTimeout` | Time allowed for one request, a Go duration of whole seconds from `1s` to `20s`. The default is `10s`. |
+| `interval` | Time between checks, a Go duration of whole seconds from `10s` to `1h`. The default is `30s`. Checks are at least one interval apart, and can come later when Pulumi Cloud is busy. |
+| `requestTimeout` | Time allowed for one request, a Go duration of whole seconds from `1s` to `20s`, and at most `interval`. The default is `10s`. |
 | `timeout` | How long the gate may wait in total, counted from when the gate opens for a run. A Go duration of whole seconds from `1m` to `168h` (7 days), and at least `interval`. The default is `24h`. When it passes without a check passing, the run fails with a message such as `The HTTP check "probe" did not pass within 24h.` |
 | `successExpression` | Required. A [CEL](https://cel.dev) expression of at most 1024 bytes that returns a boolean. |
 

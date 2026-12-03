@@ -408,7 +408,7 @@ class RuleDict(TypedDict):
     """
     interval: NotRequired[_builtins.str]
     """
-    Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+    Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
     """
     method: NotRequired['HTTPMethod']
     """
@@ -424,7 +424,7 @@ class RuleDict(TypedDict):
     """
     request_timeout: NotRequired[_builtins.str]
     """
-    Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+    Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
     """
     rules: NotRequired[Sequence['RuleDict']]
     """
@@ -472,11 +472,11 @@ class Rule:
         :param _builtins.int count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
         :param _builtins.str description: Text for the person who continues a manual gate, for example what to check first.
         :param Mapping[str, _builtins.str] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
-        :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         :param 'HTTPMethod' method: HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET.
         :param _builtins.str name: Rule name. Omit it to let Delivery assign one.
         :param Mapping[str, 'DecisionQuestion'] questions: Named judgments and their deterministic risk thresholds for a decision rule.
-        :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        :param _builtins.str request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         :param Sequence['Rule'] rules: Child rules for all and any rules. At least one is required.
         :param _builtins.str success_expression: CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == "ok"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.
         :param _builtins.str timeout: How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.
@@ -602,7 +602,7 @@ class Rule:
     @pulumi.getter
     def interval(self) -> Optional[_builtins.str]:
         """
-        Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         """
         return pulumi.get(self, "interval")
 
@@ -650,7 +650,7 @@ class Rule:
     @pulumi.getter(name="requestTimeout")
     def request_timeout(self) -> Optional[_builtins.str]:
         """
-        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         """
         return pulumi.get(self, "request_timeout")
 
@@ -741,7 +741,7 @@ class RuleArgsDict(TypedDict):
     """
     interval: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
-    Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+    Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
     """
     method: NotRequired[pulumi.Input[Optional['HTTPMethod']]]
     """
@@ -757,7 +757,7 @@ class RuleArgsDict(TypedDict):
     """
     request_timeout: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
-    Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+    Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
     """
     rules: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['RuleArgsDict']]]]]
     """
@@ -805,11 +805,11 @@ class RuleArgs:
         :param pulumi.Input[_builtins.int] count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
         :param pulumi.Input[_builtins.str] description: Text for the person who continues a manual gate, for example what to check first.
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
-        :param pulumi.Input[_builtins.str] interval: Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        :param pulumi.Input[_builtins.str] interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         :param pulumi.Input['HTTPMethod'] method: HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET.
         :param pulumi.Input[_builtins.str] name: Rule name. Omit it to let Delivery assign one.
         :param pulumi.Input[Mapping[str, pulumi.Input['DecisionQuestionArgs']]] questions: Named judgments and their deterministic risk thresholds for a decision rule.
-        :param pulumi.Input[_builtins.str] request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        :param pulumi.Input[_builtins.str] request_timeout: Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         :param pulumi.Input[Sequence[pulumi.Input['RuleArgs']]] rules: Child rules for all and any rules. At least one is required.
         :param pulumi.Input[_builtins.str] success_expression: CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == "ok"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.
         :param pulumi.Input[_builtins.str] timeout: How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.
@@ -935,7 +935,7 @@ class RuleArgs:
     @pulumi.getter
     def interval(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+        Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
         """
         return pulumi.get(self, "interval")
 
@@ -983,7 +983,7 @@ class RuleArgs:
     @pulumi.getter(name="requestTimeout")
     def request_timeout(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+        Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
         """
         return pulumi.get(self, "request_timeout")
 

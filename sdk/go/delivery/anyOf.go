@@ -46,7 +46,7 @@ type AnyOfResult struct {
 	Description *string `pulumi:"description"`
 	// HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
 	Headers map[string]string `pulumi:"headers"`
-	// Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+	// Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
 	Interval *string `pulumi:"interval"`
 	// Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
 	Kind string `pulumi:"kind"`
@@ -56,7 +56,7 @@ type AnyOfResult struct {
 	Name *string `pulumi:"name"`
 	// Named judgments and their deterministic risk thresholds for a decision rule.
 	Questions map[string]DecisionQuestion `pulumi:"questions"`
-	// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+	// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
 	RequestTimeout *string `pulumi:"requestTimeout"`
 	// Child rules for all and any rules. At least one is required.
 	Rules []Rule `pulumi:"rules"`
@@ -130,7 +130,7 @@ func (o AnyOfResultOutput) Headers() pulumi.StringMapOutput {
 	return o.ApplyT(func(v AnyOfResult) map[string]string { return v.Headers }).(pulumi.StringMapOutput)
 }
 
-// Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds and the maximum is 1 hour. The default is 1m.
+// Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
 func (o AnyOfResultOutput) Interval() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AnyOfResult) *string { return v.Interval }).(pulumi.StringPtrOutput)
 }
@@ -155,7 +155,7 @@ func (o AnyOfResultOutput) Questions() DecisionQuestionMapOutput {
 	return o.ApplyT(func(v AnyOfResult) map[string]DecisionQuestion { return v.Questions }).(DecisionQuestionMapOutput)
 }
 
-// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20. The default is 10s.
+// Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.
 func (o AnyOfResultOutput) RequestTimeout() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v AnyOfResult) *string { return v.RequestTimeout }).(pulumi.StringPtrOutput)
 }
