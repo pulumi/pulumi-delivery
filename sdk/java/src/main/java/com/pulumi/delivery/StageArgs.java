@@ -7,8 +7,8 @@ import com.pulumi.core.Output;
 import com.pulumi.core.annotations.Import;
 import com.pulumi.delivery.Pipeline;
 import com.pulumi.delivery.Stage;
+import com.pulumi.delivery.inputs.PipelineServicePrincipalArgs;
 import com.pulumi.delivery.inputs.RuleArgs;
-import com.pulumi.delivery.inputs.ServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
 import java.util.List;
 import java.util.Objects;
@@ -55,13 +55,13 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
      * 
      */
     @Import(name="servicePrincipal")
-    private @Nullable Output<ServicePrincipalArgs> servicePrincipal;
+    private @Nullable Output<PipelineServicePrincipalArgs> servicePrincipal;
 
     /**
      * @return Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
      * 
      */
-    public Optional<Output<ServicePrincipalArgs>> servicePrincipal() {
+    public Optional<Output<PipelineServicePrincipalArgs>> servicePrincipal() {
         return Optional.ofNullable(this.servicePrincipal);
     }
 
@@ -165,7 +165,7 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
          * @return builder
          * 
          */
-        public Builder servicePrincipal(@Nullable Output<ServicePrincipalArgs> servicePrincipal) {
+        public Builder servicePrincipal(@Nullable Output<PipelineServicePrincipalArgs> servicePrincipal) {
             $.servicePrincipal = servicePrincipal;
             return this;
         }
@@ -176,7 +176,7 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
          * @return builder
          * 
          */
-        public Builder servicePrincipal(ServicePrincipalArgs servicePrincipal) {
+        public Builder servicePrincipal(PipelineServicePrincipalArgs servicePrincipal) {
             return servicePrincipal(Output.of(servicePrincipal));
         }
 

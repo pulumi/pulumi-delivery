@@ -73,7 +73,7 @@ namespace Pulumi.Delivery.Inputs
         /// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
         /// </summary>
         [Input("servicePrincipal")]
-        public Input<Inputs.ServicePrincipalArgs>? ServicePrincipal { get; set; }
+        public Input<Inputs.PipelineServicePrincipalArgs>? ServicePrincipal { get; set; }
 
         /// <summary>
         /// VCS source to check out. The update uses the commit of the run for this source.

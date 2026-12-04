@@ -160,6 +160,10 @@ func TestPipelineDeclaresItsServicePrincipal(t *testing.T) {
 		{name: "empty", inputs: object(map[string]property.Value{}), wantErr: "servicePrincipal needs userId or teamName"},
 		{name: "empty userId", inputs: object(map[string]property.Value{"userId": str("")}),
 			wantErr: "servicePrincipal needs userId or teamName"},
+		{name: "blank userId", inputs: object(map[string]property.Value{"userId": str(" ")}),
+			wantErr: "servicePrincipal needs userId or teamName"},
+		{name: "blank teamName", inputs: object(map[string]property.Value{"teamName": str("\t ")}),
+			wantErr: "servicePrincipal needs userId or teamName"},
 		{name: "number userId", inputs: object(map[string]property.Value{"userId": property.New(5.0)}),
 			wantErr: "servicePrincipal.userId must be a string"},
 		{name: "secret", inputs: object(map[string]property.Value{"userId": str("service-principal:2").WithSecret(true)}),
@@ -290,6 +294,17 @@ func TestStagesJobsAndEntriesDeclareTheirServicePrincipal(t *testing.T) {
 			}
 			assert.Empty(t, service.declared())
 		})
+		for _, field := range []string{"userId", "teamName"} {
+			t.Run(place.name+" blank "+field, func(t *testing.T) {
+				service := newFakeService(t)
+				_, err := newServer(t).Construct(place.request(principal(field, " ")))
+				require.ErrorContains(t, err, "servicePrincipal needs userId or teamName")
+				if place.entries {
+					require.ErrorContains(t, err, `stacks["api"]`)
+				}
+				assert.Empty(t, service.declared())
+			})
+		}
 		t.Run(place.name+" not an object", func(t *testing.T) {
 			newFakeService(t)
 			_, err := newServer(t).Construct(place.request(property.New("service-principal:1")))

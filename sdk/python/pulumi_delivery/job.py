@@ -36,7 +36,7 @@ class JobArgs:
                  image: pulumi.Input[Optional['ImageArgs']] = None,
                  pre_run_commands: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  runtime: pulumi.Input[Optional['WorkflowsRuntime']] = None,
-                 service_principal: pulumi.Input[Optional['ServicePrincipalArgs']] = None,
+                 service_principal: pulumi.Input[Optional['PipelineServicePrincipalArgs']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None):
         """
         The set of arguments for constructing a Job resource.
@@ -49,7 +49,7 @@ class JobArgs:
         :param pulumi.Input['ImageArgs'] image: Container image that the member runs in. The default is the Pulumi image. Use it to pin the Pulumi CLI or language versions, for example pulumi/pulumi-nodejs:3.272.0. The image needs bash, curl, gzip and the Pulumi CLI on PATH.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] pre_run_commands: Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
         :param pulumi.Input['WorkflowsRuntime'] runtime: Pool that runs the job.
-        :param pulumi.Input['ServicePrincipalArgs'] service_principal: Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+        :param pulumi.Input['PipelineServicePrincipalArgs'] service_principal: Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
         :param pulumi.Input[_builtins.str] timeout: Maximum run time of the job, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
         """
         pulumi.set(__self__, "command", command)
@@ -167,14 +167,14 @@ class JobArgs:
 
     @_builtins.property
     @pulumi.getter(name="servicePrincipal")
-    def service_principal(self) -> pulumi.Input[Optional['ServicePrincipalArgs']]:
+    def service_principal(self) -> pulumi.Input[Optional['PipelineServicePrincipalArgs']]:
         """
         Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
         """
         return pulumi.get(self, "service_principal")
 
     @service_principal.setter
-    def service_principal(self, value: pulumi.Input[Optional['ServicePrincipalArgs']]):
+    def service_principal(self, value: pulumi.Input[Optional['PipelineServicePrincipalArgs']]):
         pulumi.set(self, "service_principal", value)
 
     @_builtins.property
@@ -202,7 +202,7 @@ class Job(pulumi.ComponentResource):
                  image: pulumi.Input[Optional[Union['ImageArgs', 'ImageArgsDict']]] = None,
                  pre_run_commands: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  runtime: pulumi.Input[Optional['WorkflowsRuntime']] = None,
-                 service_principal: pulumi.Input[Optional[Union['ServicePrincipalArgs', 'ServicePrincipalArgsDict']]] = None,
+                 service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  source: pulumi.Input[Optional[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']]] = None,
                  stage: pulumi.Input[Optional['Stage']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None,
@@ -226,7 +226,7 @@ class Job(pulumi.ComponentResource):
         :param pulumi.Input[Union['ImageArgs', 'ImageArgsDict']] image: Container image that the member runs in. The default is the Pulumi image. Use it to pin the Pulumi CLI or language versions, for example pulumi/pulumi-nodejs:3.272.0. The image needs bash, curl, gzip and the Pulumi CLI on PATH.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] pre_run_commands: Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
         :param pulumi.Input['WorkflowsRuntime'] runtime: Pool that runs the job.
-        :param pulumi.Input[Union['ServicePrincipalArgs', 'ServicePrincipalArgsDict']] service_principal: Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+        :param pulumi.Input[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']] service_principal: Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
         :param pulumi.Input[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']] source: VCS source to check out.
         :param pulumi.Input['Stage'] stage: Stage that the job runs in.
         :param pulumi.Input[_builtins.str] timeout: Maximum run time of the job, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
@@ -269,7 +269,7 @@ class Job(pulumi.ComponentResource):
                  image: pulumi.Input[Optional[Union['ImageArgs', 'ImageArgsDict']]] = None,
                  pre_run_commands: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  runtime: pulumi.Input[Optional['WorkflowsRuntime']] = None,
-                 service_principal: pulumi.Input[Optional[Union['ServicePrincipalArgs', 'ServicePrincipalArgsDict']]] = None,
+                 service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  source: pulumi.Input[Optional[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']]] = None,
                  stage: pulumi.Input[Optional['Stage']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None,

@@ -110,7 +110,7 @@ namespace Pulumi.Delivery
         /// Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
         /// </summary>
         [Input("servicePrincipal")]
-        public Input<Inputs.ServicePrincipalArgs>? ServicePrincipal { get; set; }
+        public Input<Inputs.PipelineServicePrincipalArgs>? ServicePrincipal { get; set; }
 
         /// <summary>
         /// VCS source to check out.

@@ -14,7 +14,7 @@ import com.pulumi.delivery.OriginSource;
 import com.pulumi.delivery.Stage;
 import com.pulumi.delivery.WorkflowsRuntime;
 import com.pulumi.delivery.inputs.ImageArgs;
-import com.pulumi.delivery.inputs.ServicePrincipalArgs;
+import com.pulumi.delivery.inputs.PipelineServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
 import java.lang.Object;
 import java.lang.String;
@@ -124,13 +124,13 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
      * 
      */
     @Import(name="servicePrincipal")
-    private @Nullable Output<ServicePrincipalArgs> servicePrincipal;
+    private @Nullable Output<PipelineServicePrincipalArgs> servicePrincipal;
 
     /**
      * @return Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
      * 
      */
-    public Optional<Output<ServicePrincipalArgs>> servicePrincipal() {
+    public Optional<Output<PipelineServicePrincipalArgs>> servicePrincipal() {
         return Optional.ofNullable(this.servicePrincipal);
     }
 
@@ -354,7 +354,7 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
          * @return builder
          * 
          */
-        public Builder servicePrincipal(@Nullable Output<ServicePrincipalArgs> servicePrincipal) {
+        public Builder servicePrincipal(@Nullable Output<PipelineServicePrincipalArgs> servicePrincipal) {
             $.servicePrincipal = servicePrincipal;
             return this;
         }
@@ -365,7 +365,7 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
          * @return builder
          * 
          */
-        public Builder servicePrincipal(ServicePrincipalArgs servicePrincipal) {
+        public Builder servicePrincipal(PipelineServicePrincipalArgs servicePrincipal) {
             return servicePrincipal(Output.of(servicePrincipal));
         }
 

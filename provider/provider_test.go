@@ -720,15 +720,16 @@ func TestSchemaOfTheServicePrincipalOfStagesJobsAndEntries(t *testing.T) {
 		} `json:"types"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(resp.Schema), &schema))
-	ref := `{"$ref":"#/types/delivery:index:ServicePrincipal"}`
+	ref := `{"$ref":"#/types/delivery:index:PipelineServicePrincipal"}`
+	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typePipeline].Inputs["servicePrincipal"]))
 	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typeStage].Inputs["servicePrincipal"]))
 	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typeJob].Inputs["servicePrincipal"]))
 	assert.JSONEq(t, ref, stripDescription(t, schema.Types["delivery:index:StacksEntry"].Properties["servicePrincipal"]))
-	principal := schema.Types["delivery:index:ServicePrincipal"].Properties
+	principal := schema.Types["delivery:index:PipelineServicePrincipal"].Properties
 	assert.JSONEq(t, `{"type":"string"}`, stripDescription(t, principal["userId"]))
 	assert.JSONEq(t, `{"type":"string"}`, stripDescription(t, principal["teamName"]))
-	assert.JSONEq(t, `{"$ref":"#/types/delivery:index:PipelineServicePrincipal"}`,
-		stripDescription(t, schema.Resources[typePipeline].Inputs["servicePrincipal"]), "the Pipeline keeps its own type")
+	_, ok := schema.Types["delivery:index:ServicePrincipal"]
+	assert.False(t, ok, "stages, jobs and entries share the type of the Pipeline")
 }
 
 func stripDescription(t *testing.T, raw json.RawMessage) string {

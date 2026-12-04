@@ -67,7 +67,7 @@ namespace Pulumi.Delivery
         /// Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
         /// </summary>
         [Input("servicePrincipal")]
-        public Input<Inputs.ServicePrincipalArgs>? ServicePrincipal { get; set; }
+        public Input<Inputs.PipelineServicePrincipalArgs>? ServicePrincipal { get; set; }
 
         /// <summary>
         /// Optional rule that must pass before the release enters this stage.

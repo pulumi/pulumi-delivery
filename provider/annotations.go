@@ -221,13 +221,7 @@ func (r *PipelineArgs) Annotate(a infer.Annotator) {
 }
 
 func (r *PipelineServicePrincipal) Annotate(a infer.Annotator) {
-	a.Describe(r, "Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.")
-	a.Describe(&r.UserID, "ID or login of a user-defined service principal. Cannot be set together with teamName.")
-	a.Describe(&r.TeamName, "Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.")
-}
-
-func (r *ServicePrincipal) Annotate(a infer.Annotator) {
-	a.Describe(r, "Identity that a stage, a job or an entry of a Stacks resource runs as, in place of the identity of the pipeline: a service principal or a team. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A run can only use an identity that is already on that list.")
+	a.Describe(r, "Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.")
 	a.Describe(&r.UserID, "ID or login of a user-defined service principal. Cannot be set together with teamName.")
 	a.Describe(&r.TeamName, "Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.")
 }

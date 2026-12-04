@@ -124,7 +124,7 @@ export interface JobArgs {
     /**
      * Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
      */
-    servicePrincipal?: pulumi.Input<inputs.ServicePrincipalArgs | undefined>;
+    servicePrincipal?: pulumi.Input<inputs.PipelineServicePrincipalArgs | undefined>;
     /**
      * VCS source to check out.
      */

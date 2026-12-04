@@ -620,7 +620,9 @@ func validateServicePrincipal(inputs property.Map) error {
 	}
 	userID, _ := principal.GetOk("userId")
 	teamName, _ := principal.GetOk("teamName")
-	nonEmpty := func(v property.Value) bool { return v.IsComputed() || !v.IsString() || v.AsString() != "" }
+	nonEmpty := func(v property.Value) bool {
+		return v.IsComputed() || !v.IsString() || strings.TrimSpace(v.AsString()) != ""
+	}
 	user := present("userId") && nonEmpty(userID)
 	team := present("teamName") && nonEmpty(teamName)
 	switch {
