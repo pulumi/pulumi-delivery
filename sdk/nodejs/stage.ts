@@ -57,6 +57,7 @@ export class Stage extends pulumi.ComponentResource {
             }
             resourceInputs["from"] = args?.from;
             resourceInputs["pipeline"] = args?.pipeline;
+            resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["when"] = args?.when;
         } else {
         }
@@ -77,6 +78,10 @@ export interface StageArgs {
      * Pipeline that the stage belongs to.
      */
     pipeline: pulumi.Input<Pipeline>;
+    /**
+     * Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+     */
+    servicePrincipal?: pulumi.Input<inputs.ServicePrincipalArgs | undefined>;
     /**
      * Optional rule that must pass before the release enters this stage.
      */

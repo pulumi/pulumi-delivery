@@ -24,6 +24,13 @@ type PipelineServicePrincipal struct {
 	TeamName *string `pulumi:"teamName,optional"`
 }
 
+// ServicePrincipal is the identity that a stage, a job or an entry of a Stacks resource runs as, in place of the
+// identity of the pipeline. The service reads it as PipelineServicePrincipal (principalForService).
+type ServicePrincipal struct {
+	UserID   *string `pulumi:"userId,optional"`
+	TeamName *string `pulumi:"teamName,optional"`
+}
+
 // ProviderConfig is the configuration of the provider, set in the stack config as delivery:source. It tells
 // the service where the pipeline program lives.
 type ProviderConfig struct {
@@ -57,22 +64,24 @@ type Agent struct {
 }
 
 type StageArgs struct {
-	Pipeline any   `pulumi:"pipeline"`
-	From     []any `pulumi:"from,optional"`
-	When     *Rule `pulumi:"when,optional"`
+	Pipeline         any               `pulumi:"pipeline"`
+	From             []any             `pulumi:"from,optional"`
+	When             *Rule             `pulumi:"when,optional"`
+	ServicePrincipal *ServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 type Stage struct{ pulumi.ResourceState }
 
 type JobArgs struct {
-	Stage          any               `pulumi:"stage"`
-	Source         any               `pulumi:"source"`
-	Directory      string            `pulumi:"directory"`
-	Command        string            `pulumi:"command"`
-	Environment    map[string]string `pulumi:"environment,optional"`
-	Timeout        string            `pulumi:"timeout,optional"`
-	Runtime        any               `pulumi:"runtime,optional"`
-	Image          *Image            `pulumi:"image,optional"`
-	PreRunCommands []string          `pulumi:"preRunCommands,optional"`
+	Stage            any               `pulumi:"stage"`
+	Source           any               `pulumi:"source"`
+	Directory        string            `pulumi:"directory"`
+	Command          string            `pulumi:"command"`
+	Environment      map[string]string `pulumi:"environment,optional"`
+	Timeout          string            `pulumi:"timeout,optional"`
+	Runtime          any               `pulumi:"runtime,optional"`
+	Image            *Image            `pulumi:"image,optional"`
+	PreRunCommands   []string          `pulumi:"preRunCommands,optional"`
+	ServicePrincipal *ServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 type Job struct {
 	pulumi.ResourceState
@@ -84,15 +93,16 @@ type Job struct {
 
 // StacksEntry is one stack that a Stacks resource updates.
 type StacksEntry struct {
-	Stack          string            `pulumi:"stack"`
-	Source         any               `pulumi:"source"`
-	Directory      string            `pulumi:"directory"`
-	Config         map[string]string `pulumi:"config,optional"`
-	Environment    map[string]string `pulumi:"environment,optional"`
-	Timeout        string            `pulumi:"timeout,optional"`
-	Runtime        any               `pulumi:"runtime,optional"`
-	Image          *Image            `pulumi:"image,optional"`
-	PreRunCommands []string          `pulumi:"preRunCommands,optional"`
+	Stack            string            `pulumi:"stack"`
+	Source           any               `pulumi:"source"`
+	Directory        string            `pulumi:"directory"`
+	Config           map[string]string `pulumi:"config,optional"`
+	Environment      map[string]string `pulumi:"environment,optional"`
+	Timeout          string            `pulumi:"timeout,optional"`
+	Runtime          any               `pulumi:"runtime,optional"`
+	Image            *Image            `pulumi:"image,optional"`
+	PreRunCommands   []string          `pulumi:"preRunCommands,optional"`
+	ServicePrincipal *ServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 
 // Image is the container image that a member runs in.

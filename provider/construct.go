@@ -87,8 +87,11 @@ func withDeliveryConstruct(config *ProviderConfig, sess *session, inner func(con
 			if typ == typePipeline && config.Source != nil {
 				inputs = inputs.Set("programSource", property.New(config.Source.value()))
 			}
-			if typ == typePipeline {
+			switch typ {
+			case typePipeline, typeStage, typeJob:
 				inputs = principalForService(inputs)
+			case typeStacks:
+				inputs = entryPrincipalsForService(inputs)
 			}
 			request, err := decl.request(ctx, inputs)
 			if err != nil {
@@ -543,6 +546,9 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := requireRef(inputs, "pipeline", typePipeline); err != nil {
 			return err
 		}
+		if err := validateServicePrincipal(inputs); err != nil {
+			return err
+		}
 		return validateRuleValue(inputs.Get("when"), 1)
 	case typeStacks:
 		return validateStacks(inputs)
@@ -591,6 +597,9 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := checkImage(inputs); err != nil {
 			return err
 		}
+		if err := validateServicePrincipal(inputs); err != nil {
+			return err
+		}
 		return checkEnvironment(inputs)
 	}
 	return nil
@@ -627,8 +636,8 @@ func validateServicePrincipal(inputs property.Map) error {
 	return nil
 }
 
-// principalForService replaces the servicePrincipal object of a Pipeline with what the service reads: a string
-// servicePrincipal for a userId, or a string team for a teamName. The value keeps its unknown and secret marks.
+// principalForService replaces the servicePrincipal object of a Pipeline, a Stage or a Job with what the service reads: a
+// string servicePrincipal for a userId, or a string team for a teamName. The value keeps its unknown and secret marks.
 func principalForService(inputs property.Map) property.Map {
 	principal, ok := inputs.GetOk("servicePrincipal")
 	if !ok || !principal.IsMap() {
@@ -646,6 +655,25 @@ func principalForService(inputs property.Map) property.Map {
 		value = value.WithSecret(true)
 	}
 	return inputs.Delete("servicePrincipal").Set(name, value.WithDependencies(principal.Dependencies()))
+}
+
+// entryPrincipalsForService applies principalForService to each entry of a Stacks resource. The entries and the map keep
+// their secret marks and dependencies.
+func entryPrincipalsForService(inputs property.Map) property.Map {
+	stacks, ok := inputs.GetOk("stacks")
+	if !ok || !stacks.IsMap() {
+		return inputs
+	}
+	entries := map[string]property.Value{}
+	for name, entry := range stacks.AsMap().AsMap() {
+		if entry.IsMap() {
+			entry = property.New(principalForService(entry.AsMap())).WithSecret(entry.Secret()).
+				WithDependencies(entry.Dependencies())
+		}
+		entries[name] = entry
+	}
+	return inputs.Set("stacks", property.New(property.NewMap(entries)).WithSecret(stacks.Secret()).
+		WithDependencies(stacks.Dependencies()))
 }
 
 const (
@@ -743,6 +771,9 @@ func validateStacks(inputs property.Map) error {
 			return fail(err)
 		}
 		if err := checkEnvironment(entry); err != nil {
+			return fail(err)
+		}
+		if err := validateServicePrincipal(entry); err != nil {
 			return fail(err)
 		}
 	}

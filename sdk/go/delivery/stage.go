@@ -43,6 +43,8 @@ type stageArgs struct {
 	From []*Stage `pulumi:"from"`
 	// Pipeline that the stage belongs to.
 	Pipeline *Pipeline `pulumi:"pipeline"`
+	// Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+	ServicePrincipal *ServicePrincipal `pulumi:"servicePrincipal"`
 	// Optional rule that must pass before the release enters this stage.
 	When *Rule `pulumi:"when"`
 }
@@ -53,6 +55,8 @@ type StageArgs struct {
 	From StageArrayInput
 	// Pipeline that the stage belongs to.
 	Pipeline PipelineInput
+	// Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+	ServicePrincipal ServicePrincipalPtrInput
 	// Optional rule that must pass before the release enters this stage.
 	When RulePtrInput
 }

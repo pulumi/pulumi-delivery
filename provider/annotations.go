@@ -226,6 +226,12 @@ func (r *PipelineServicePrincipal) Annotate(a infer.Annotator) {
 	a.Describe(&r.TeamName, "Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.")
 }
 
+func (r *ServicePrincipal) Annotate(a infer.Annotator) {
+	a.Describe(r, "Identity that a stage, a job or an entry of a Stacks resource runs as, in place of the identity of the pipeline: a service principal or a team. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A run can only use an identity that is already on that list.")
+	a.Describe(&r.UserID, "ID or login of a user-defined service principal. Cannot be set together with teamName.")
+	a.Describe(&r.TeamName, "Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.")
+}
+
 func (r *ProviderConfig) Annotate(a infer.Annotator) {
 	a.Describe(&r.Source, "Location of the pipeline program, the recommended way to tell Delivery where the program lives.")
 }
@@ -259,6 +265,7 @@ func (r *StageArgs) Annotate(a infer.Annotator) {
 	a.Describe(&r.Pipeline, "Pipeline that the stage belongs to.")
 	a.Describe(&r.From, "Upstream stages. Omit for an entry stage.")
 	a.Describe(&r.When, "Optional rule that must pass before the release enters this stage.")
+	a.Describe(&r.ServicePrincipal, "Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.")
 }
 
 const (
@@ -314,6 +321,7 @@ func (r *JobArgs) Annotate(a infer.Annotator) {
 	a.Describe(&r.Runtime, "Pool that runs the job.")
 	a.Describe(&r.Image, imageDoc)
 	a.Describe(&r.PreRunCommands, preRunCommandsDoc)
+	a.Describe(&r.ServicePrincipal, "Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.")
 }
 
 func (r *Stacks) Annotate(a infer.Annotator) {
@@ -357,6 +365,7 @@ func (r *StacksEntry) Annotate(a infer.Annotator) {
 	a.Describe(&r.Timeout, "Maximum run time of the update, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.")
 	a.Describe(&r.Image, imageDoc)
 	a.Describe(&r.PreRunCommands, preRunCommandsDoc)
+	a.Describe(&r.ServicePrincipal, "Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.")
 }
 
 func (r *MemberRun) Annotate(a infer.Annotator) {

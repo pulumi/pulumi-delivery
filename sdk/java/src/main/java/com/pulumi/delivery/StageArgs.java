@@ -8,6 +8,7 @@ import com.pulumi.core.annotations.Import;
 import com.pulumi.delivery.Pipeline;
 import com.pulumi.delivery.Stage;
 import com.pulumi.delivery.inputs.RuleArgs;
+import com.pulumi.delivery.inputs.ServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
 import java.util.List;
 import java.util.Objects;
@@ -50,6 +51,21 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
     }
 
     /**
+     * Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+     * 
+     */
+    @Import(name="servicePrincipal")
+    private @Nullable Output<ServicePrincipalArgs> servicePrincipal;
+
+    /**
+     * @return Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+     * 
+     */
+    public Optional<Output<ServicePrincipalArgs>> servicePrincipal() {
+        return Optional.ofNullable(this.servicePrincipal);
+    }
+
+    /**
      * Optional rule that must pass before the release enters this stage.
      * 
      */
@@ -69,6 +85,7 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
     private StageArgs(StageArgs $) {
         this.from = $.from;
         this.pipeline = $.pipeline;
+        this.servicePrincipal = $.servicePrincipal;
         this.when = $.when;
     }
 
@@ -140,6 +157,27 @@ public final class StageArgs extends com.pulumi.resources.ResourceArgs {
          */
         public Builder pipeline(Pipeline pipeline) {
             return pipeline(Output.of(pipeline));
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(@Nullable Output<ServicePrincipalArgs> servicePrincipal) {
+            $.servicePrincipal = servicePrincipal;
+            return this;
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(ServicePrincipalArgs servicePrincipal) {
+            return servicePrincipal(Output.of(servicePrincipal));
         }
 
         /**

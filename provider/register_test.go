@@ -218,3 +218,82 @@ func TestPipelineDeclaresItsServicePrincipal(t *testing.T) {
 		require.NoError(t, err)
 	})
 }
+
+func TestStagesJobsAndEntriesDeclareTheirServicePrincipal(t *testing.T) {
+	principal := func(field, value string) property.Value {
+		return property.New(property.NewMap(map[string]property.Value{field: property.New(value)}))
+	}
+	stage := func(sp property.Value) p.ConstructRequest {
+		req := stageRequest(property.New(property.Null))
+		req.DryRun = false
+		req.Inputs = req.Inputs.Set("servicePrincipal", sp)
+		return req
+	}
+	job := func(sp property.Value) p.ConstructRequest {
+		req := jobRequest(false)
+		req.Inputs = req.Inputs.Set("servicePrincipal", sp)
+		return req
+	}
+	entry := func(sp property.Value) p.ConstructRequest {
+		return stacksRequest("app", false, map[string]property.Value{
+			"api": stacksEntry("org/shop/api", map[string]property.Value{"servicePrincipal": sp}),
+		})
+	}
+	// sentOf returns the inputs that carry the identity: the declaration, or its entry for a Stacks resource.
+	sentOf := func(t *testing.T, declared map[string]any, entries bool) map[string]any {
+		inputs := declared["inputs"].(map[string]any)
+		if entries {
+			return inputs["stacks"].(map[string]any)["api"].(map[string]any)
+		}
+		return inputs
+	}
+	places := []struct {
+		name    string
+		request func(property.Value) p.ConstructRequest
+		entries bool
+	}{
+		{name: "stage", request: stage},
+		{name: "job", request: job},
+		{name: "entry", request: entry, entries: true},
+	}
+	for _, place := range places {
+		t.Run(place.name+" userId", func(t *testing.T) {
+			service := newFakeService(t)
+			_, err := newServer(t).Construct(place.request(principal("userId", "service-principal:1")))
+			require.NoError(t, err)
+			declared := service.declared()
+			require.NotEmpty(t, declared)
+			sent := sentOf(t, declared[len(declared)-1], place.entries)
+			assert.Equal(t, "service-principal:1", sent["servicePrincipal"])
+			assert.NotContains(t, sent, "team")
+		})
+		t.Run(place.name+" teamName", func(t *testing.T) {
+			service := newFakeService(t)
+			_, err := newServer(t).Construct(place.request(principal("teamName", "platform")))
+			require.NoError(t, err)
+			declared := service.declared()
+			require.NotEmpty(t, declared)
+			sent := sentOf(t, declared[len(declared)-1], place.entries)
+			assert.Equal(t, "platform", sent["team"])
+			assert.NotContains(t, sent, "servicePrincipal")
+		})
+		t.Run(place.name+" both", func(t *testing.T) {
+			service := newFakeService(t)
+			both := property.New(property.NewMap(map[string]property.Value{
+				"userId":   property.New("service-principal:1"),
+				"teamName": property.New("platform"),
+			}))
+			_, err := newServer(t).Construct(place.request(both))
+			require.ErrorContains(t, err, "servicePrincipal takes userId or teamName, not both")
+			if place.entries {
+				require.ErrorContains(t, err, `stacks["api"]`)
+			}
+			assert.Empty(t, service.declared())
+		})
+		t.Run(place.name+" not an object", func(t *testing.T) {
+			newFakeService(t)
+			_, err := newServer(t).Construct(place.request(property.New("service-principal:1")))
+			require.ErrorContains(t, err, "servicePrincipal must be an object with userId or teamName")
+		})
+	}
+}

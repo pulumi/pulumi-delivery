@@ -708,6 +708,29 @@ func TestSchemaOfTheTimeouts(t *testing.T) {
 		stripDescription(t, schema.Types["delivery:index:StacksEntry"].Properties["timeout"]))
 }
 
+func TestSchemaOfTheServicePrincipalOfStagesJobsAndEntries(t *testing.T) {
+	resp, err := newServer(t).GetSchema(p.GetSchemaRequest{})
+	require.NoError(t, err)
+	var schema struct {
+		Resources map[string]struct {
+			Inputs map[string]json.RawMessage `json:"inputProperties"`
+		} `json:"resources"`
+		Types map[string]struct {
+			Properties map[string]json.RawMessage `json:"properties"`
+		} `json:"types"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(resp.Schema), &schema))
+	ref := `{"$ref":"#/types/delivery:index:ServicePrincipal"}`
+	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typeStage].Inputs["servicePrincipal"]))
+	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typeJob].Inputs["servicePrincipal"]))
+	assert.JSONEq(t, ref, stripDescription(t, schema.Types["delivery:index:StacksEntry"].Properties["servicePrincipal"]))
+	principal := schema.Types["delivery:index:ServicePrincipal"].Properties
+	assert.JSONEq(t, `{"type":"string"}`, stripDescription(t, principal["userId"]))
+	assert.JSONEq(t, `{"type":"string"}`, stripDescription(t, principal["teamName"]))
+	assert.JSONEq(t, `{"$ref":"#/types/delivery:index:PipelineServicePrincipal"}`,
+		stripDescription(t, schema.Resources[typePipeline].Inputs["servicePrincipal"]), "the Pipeline keeps its own type")
+}
+
 func stripDescription(t *testing.T, raw json.RawMessage) string {
 	t.Helper()
 	var node map[string]any

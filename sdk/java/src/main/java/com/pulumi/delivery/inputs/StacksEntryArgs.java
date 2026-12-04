@@ -13,6 +13,7 @@ import com.pulumi.delivery.GitLabSource;
 import com.pulumi.delivery.OriginSource;
 import com.pulumi.delivery.WorkflowsRuntime;
 import com.pulumi.delivery.inputs.ImageArgs;
+import com.pulumi.delivery.inputs.ServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
 import java.lang.Object;
 import java.lang.String;
@@ -122,6 +123,21 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
     }
 
     /**
+     * Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+     * 
+     */
+    @Import(name="servicePrincipal")
+    private @Nullable Output<ServicePrincipalArgs> servicePrincipal;
+
+    /**
+     * @return Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+     * 
+     */
+    public Optional<Output<ServicePrincipalArgs>> servicePrincipal() {
+        return Optional.ofNullable(this.servicePrincipal);
+    }
+
+    /**
      * VCS source to check out. The update uses the commit of the run for this source.
      * 
      */
@@ -175,6 +191,7 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
         this.image = $.image;
         this.preRunCommands = $.preRunCommands;
         this.runtime = $.runtime;
+        this.servicePrincipal = $.servicePrincipal;
         this.source = $.source;
         this.stack = $.stack;
         this.timeout = $.timeout;
@@ -332,6 +349,27 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
          */
         public Builder runtime(WorkflowsRuntime runtime) {
             return runtime(Output.of(runtime));
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(@Nullable Output<ServicePrincipalArgs> servicePrincipal) {
+            $.servicePrincipal = servicePrincipal;
+            return this;
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(ServicePrincipalArgs servicePrincipal) {
+            return servicePrincipal(Output.of(servicePrincipal));
         }
 
         /**

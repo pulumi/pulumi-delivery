@@ -256,6 +256,20 @@
         }
       ]
     },
+    "delivery:index:ServicePrincipal": {
+      "description": "Identity that a stage, a job or an entry of a Stacks resource runs as, in place of the identity of the pipeline: a service principal or a team. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A run can only use an identity that is already on that list.",
+      "properties": {
+        "teamName": {
+          "type": "string",
+          "description": "Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId."
+        },
+        "userId": {
+          "type": "string",
+          "description": "ID or login of a user-defined service principal. Cannot be set together with teamName."
+        }
+      },
+      "type": "object"
+    },
     "delivery:index:SourceTrigger": {
       "description": "Limits the pushes that start a run.",
       "properties": {
@@ -307,6 +321,10 @@
         "runtime": {
           "$ref": "#/resources/delivery:index:WorkflowsRuntime",
           "description": "Pool that runs the update."
+        },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:ServicePrincipal",
+          "description": "Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline."
         },
         "source": {
           "oneOf": [
@@ -678,6 +696,10 @@
           "$ref": "#/resources/delivery:index:WorkflowsRuntime",
           "description": "Pool that runs the job."
         },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:ServicePrincipal",
+          "description": "Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline."
+        },
         "source": {
           "oneOf": [
             {
@@ -872,6 +894,10 @@
         "pipeline": {
           "$ref": "#/resources/delivery:index:Pipeline",
           "description": "Pipeline that the stage belongs to."
+        },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:ServicePrincipal",
+          "description": "Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline."
         },
         "when": {
           "$ref": "#/types/delivery:index:Rule",
