@@ -65,11 +65,11 @@ export interface ImageCredentialsArgs {
 }
 
 /**
- * Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+ * Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
  */
 export interface PipelineServicePrincipalArgs {
     /**
-     * Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+     * Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
      */
     teamName?: pulumi.Input<string | undefined>;
     /**
@@ -274,6 +274,10 @@ export interface StacksEntryArgs {
      * Pool that runs the update.
      */
     runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
+    /**
+     * Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+     */
+    servicePrincipal?: pulumi.Input<inputs.PipelineServicePrincipalArgs | undefined>;
     /**
      * VCS source to check out. The update uses the commit of the run for this source.
      */

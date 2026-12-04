@@ -652,6 +652,40 @@ Do not write the run number into the environment variables of a Lambda function.
 - To run as a service principal of your own, set `servicePrincipal: { userId }` on the `Pipeline` to its ID or login, and give that principal access to the target stacks yourself.
 - To run as a team, set `servicePrincipal: { teamName }`. The pipeline then runs as the team, with the roles of the team, and the team needs access to the target stacks. Set `userId` or `teamName`, not both.
 - Only a registration by a person (`pulumi delivery register`) can set or change the principal. A push that changes it fails to register, and the pipeline keeps its definition.
+- A `Stage`, a `Job` and each entry of a `Stacks` resource can also set `servicePrincipal: { userId }` or `servicePrincipal: { teamName }`. A job or an entry runs as the identity it names, else as the identity of its stage, else as the identity of the pipeline.
+
+  ```typescript
+  const prod = new delivery.Stage("prod", {
+      pipeline,
+      servicePrincipal: { teamName: "platform-prod" },
+  });
+
+  new delivery.Stacks("prod", {
+      stage: prod,
+      stacks: {
+          api: { stack: "api/prod", source: repo, directory: "api" },
+          billing: {
+              stack: "billing/prod",
+              source: repo,
+              directory: "billing",
+              servicePrincipal: { userId: "service-principal:0b6f1c2e-5d3a-4f7b-9c1d-2e8a7b6c5d4f" },
+          },
+      },
+  });
+
+  new delivery.Job("migrate", {
+      stage: prod,
+      source: repo,
+      directory: "db",
+      command: "sh migrate.sh",
+      servicePrincipal: { userId: "service-principal:7a2d9e4b-1c6f-4e8a-b3d5-9f0c2a7e6b1d" },
+  });
+  ```
+
+  The `api` stack runs as the `platform-prod` team, from its stage. The `billing` stack and the `migrate` job run as service principals of their own.
+- A registration by a person adds each identity that a stage, a job or an entry names to the identities of the pipeline. It needs `stack_access:update` on the pipeline stack, and the person must hold every permission that the identity holds. A user-defined service principal gets write access to the pipeline stack only, so give it access to its target stacks yourself.
+- A push can move a stage, a job or an entry to any identity that is already on that list. A push that names any other identity fails to register, and the pipeline keeps its definition.
+- On the Free edition, a pipeline runs as the admin of the organization, and a registration that sets `servicePrincipal` on a stage, a job or an entry fails. Teams need a plan that has teams.
 - Write access to the branch of the pipeline program gives deploy access to every stack that the principal of the pipeline can reach. Protect that branch.
 - The principal of the pipeline needs read access to the upstream pipeline stack of a `PipelineSource`, and to the ESC environments that the pipeline stack and the target stacks import. Your own access is not enough.
 - Each action on a pipeline needs its own permission on the pipeline stack. No permission implies another, and `stack:write` grants none of them.

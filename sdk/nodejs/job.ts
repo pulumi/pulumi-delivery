@@ -80,6 +80,7 @@ export class Job extends pulumi.ComponentResource {
             resourceInputs["image"] = args?.image;
             resourceInputs["preRunCommands"] = args?.preRunCommands;
             resourceInputs["runtime"] = args?.runtime;
+            resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["source"] = args?.source;
             resourceInputs["stage"] = args?.stage;
             resourceInputs["timeout"] = args?.timeout;
@@ -120,6 +121,10 @@ export interface JobArgs {
      * Pool that runs the job.
      */
     runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
+    /**
+     * Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+     */
+    servicePrincipal?: pulumi.Input<inputs.PipelineServicePrincipalArgs | undefined>;
     /**
      * VCS source to check out.
      */

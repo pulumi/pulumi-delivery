@@ -11,12 +11,12 @@ namespace Pulumi.Delivery.Inputs
 {
 
     /// <summary>
-    /// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+    /// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
     /// </summary>
     public sealed class PipelineServicePrincipalArgs : global::Pulumi.ResourceArgs
     {
         /// <summary>
-        /// Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+        /// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
         /// </summary>
         [Input("teamName")]
         public Input<string>? TeamName { get; set; }

@@ -69,6 +69,8 @@ type jobArgs struct {
 	PreRunCommands []string `pulumi:"preRunCommands"`
 	// Pool that runs the job.
 	Runtime *WorkflowsRuntime `pulumi:"runtime"`
+	// Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 	// VCS source to check out.
 	Source interface{} `pulumi:"source"`
 	// Stage that the job runs in.
@@ -91,6 +93,8 @@ type JobArgs struct {
 	PreRunCommands pulumi.StringArrayInput
 	// Pool that runs the job.
 	Runtime WorkflowsRuntimeInput
+	// Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+	ServicePrincipal PipelineServicePrincipalPtrInput
 	// VCS source to check out.
 	Source pulumi.Input
 	// Stage that the job runs in.

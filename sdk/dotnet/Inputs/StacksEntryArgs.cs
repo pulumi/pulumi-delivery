@@ -70,6 +70,12 @@ namespace Pulumi.Delivery.Inputs
         public Input<Pulumi.Delivery.WorkflowsRuntime>? Runtime { get; set; }
 
         /// <summary>
+        /// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+        /// </summary>
+        [Input("servicePrincipal")]
+        public Input<Inputs.PipelineServicePrincipalArgs>? ServicePrincipal { get; set; }
+
+        /// <summary>
         /// VCS source to check out. The update uses the commit of the run for this source.
         /// </summary>
         [Input("source", required: true)]

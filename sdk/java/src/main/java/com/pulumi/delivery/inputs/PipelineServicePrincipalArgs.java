@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 
 
 /**
- * Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+ * Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
  * 
  */
 public final class PipelineServicePrincipalArgs extends com.pulumi.resources.ResourceArgs {
@@ -20,14 +20,14 @@ public final class PipelineServicePrincipalArgs extends com.pulumi.resources.Res
     public static final PipelineServicePrincipalArgs Empty = new PipelineServicePrincipalArgs();
 
     /**
-     * Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+     * Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
      * 
      */
     @Import(name="teamName")
     private @Nullable Output<String> teamName;
 
     /**
-     * @return Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+     * @return Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
      * 
      */
     public Optional<Output<String>> teamName() {
@@ -75,7 +75,7 @@ public final class PipelineServicePrincipalArgs extends com.pulumi.resources.Res
         }
 
         /**
-         * @param teamName Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+         * @param teamName Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
          * 
          * @return builder
          * 
@@ -86,7 +86,7 @@ public final class PipelineServicePrincipalArgs extends com.pulumi.resources.Res
         }
 
         /**
-         * @param teamName Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+         * @param teamName Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
          * 
          * @return builder
          * 

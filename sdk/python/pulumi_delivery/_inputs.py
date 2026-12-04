@@ -249,11 +249,11 @@ class ImageCredentialsArgs:
 
 class PipelineServicePrincipalArgsDict(TypedDict):
     """
-    Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+    Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
     """
     team_name: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
-    Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+    Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
     """
     user_id: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -266,9 +266,9 @@ class PipelineServicePrincipalArgs:
                  team_name: pulumi.Input[Optional[_builtins.str]] = None,
                  user_id: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+        Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 
-        :param pulumi.Input[_builtins.str] team_name: Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+        :param pulumi.Input[_builtins.str] team_name: Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
         :param pulumi.Input[_builtins.str] user_id: ID or login of a user-defined service principal. Cannot be set together with teamName.
         """
         if team_name is not None:
@@ -280,7 +280,7 @@ class PipelineServicePrincipalArgs:
     @pulumi.getter(name="teamName")
     def team_name(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+        Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
         """
         return pulumi.get(self, "team_name")
 
@@ -1109,6 +1109,10 @@ class StacksEntryArgsDict(TypedDict):
     """
     Pool that runs the update.
     """
+    service_principal: NotRequired[pulumi.Input[Optional['PipelineServicePrincipalArgsDict']]]
+    """
+    Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+    """
     timeout: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
     Maximum run time of the update, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
@@ -1125,6 +1129,7 @@ class StacksEntryArgs:
                  image: pulumi.Input[Optional['ImageArgs']] = None,
                  pre_run_commands: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  runtime: pulumi.Input[Optional['_workflows_runtime.WorkflowsRuntime']] = None,
+                 service_principal: pulumi.Input[Optional['PipelineServicePrincipalArgs']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None):
         """
         One target stack that a Stacks resource updates.
@@ -1137,6 +1142,7 @@ class StacksEntryArgs:
         :param pulumi.Input['ImageArgs'] image: Container image that the member runs in. The default is the Pulumi image. Use it to pin the Pulumi CLI or language versions, for example pulumi/pulumi-nodejs:3.272.0. The image needs bash, curl, gzip and the Pulumi CLI on PATH.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] pre_run_commands: Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
         :param pulumi.Input['_workflows_runtime.WorkflowsRuntime'] runtime: Pool that runs the update.
+        :param pulumi.Input['PipelineServicePrincipalArgs'] service_principal: Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
         :param pulumi.Input[_builtins.str] timeout: Maximum run time of the update, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
         """
         pulumi.set(__self__, "directory", directory)
@@ -1152,6 +1158,8 @@ class StacksEntryArgs:
             pulumi.set(__self__, "pre_run_commands", pre_run_commands)
         if runtime is not None:
             pulumi.set(__self__, "runtime", runtime)
+        if service_principal is not None:
+            pulumi.set(__self__, "service_principal", service_principal)
         if timeout is not None:
             pulumi.set(__self__, "timeout", timeout)
 
@@ -1250,6 +1258,18 @@ class StacksEntryArgs:
     @runtime.setter
     def runtime(self, value: pulumi.Input[Optional['_workflows_runtime.WorkflowsRuntime']]):
         pulumi.set(self, "runtime", value)
+
+    @_builtins.property
+    @pulumi.getter(name="servicePrincipal")
+    def service_principal(self) -> pulumi.Input[Optional['PipelineServicePrincipalArgs']]:
+        """
+        Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+        """
+        return pulumi.get(self, "service_principal")
+
+    @service_principal.setter
+    def service_principal(self, value: pulumi.Input[Optional['PipelineServicePrincipalArgs']]):
+        pulumi.set(self, "service_principal", value)
 
     @_builtins.property
     @pulumi.getter

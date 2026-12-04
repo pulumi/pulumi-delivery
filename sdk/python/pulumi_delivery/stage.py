@@ -25,17 +25,21 @@ class StageArgs:
     def __init__(__self__, *,
                  pipeline: pulumi.Input['Pipeline'],
                  from_: pulumi.Input[Optional[Sequence[pulumi.Input['Stage']]]] = None,
+                 service_principal: pulumi.Input[Optional['PipelineServicePrincipalArgs']] = None,
                  when: pulumi.Input[Optional['RuleArgs']] = None):
         """
         The set of arguments for constructing a Stage resource.
 
         :param pulumi.Input['Pipeline'] pipeline: Pipeline that the stage belongs to.
         :param pulumi.Input[Sequence[pulumi.Input['Stage']]] from_: Upstream stages. Omit for an entry stage.
+        :param pulumi.Input['PipelineServicePrincipalArgs'] service_principal: Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
         :param pulumi.Input['RuleArgs'] when: Optional rule that must pass before the release enters this stage.
         """
         pulumi.set(__self__, "pipeline", pipeline)
         if from_ is not None:
             pulumi.set(__self__, "from_", from_)
+        if service_principal is not None:
+            pulumi.set(__self__, "service_principal", service_principal)
         if when is not None:
             pulumi.set(__self__, "when", when)
 
@@ -64,6 +68,18 @@ class StageArgs:
         pulumi.set(self, "from_", value)
 
     @_builtins.property
+    @pulumi.getter(name="servicePrincipal")
+    def service_principal(self) -> pulumi.Input[Optional['PipelineServicePrincipalArgs']]:
+        """
+        Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
+        """
+        return pulumi.get(self, "service_principal")
+
+    @service_principal.setter
+    def service_principal(self, value: pulumi.Input[Optional['PipelineServicePrincipalArgs']]):
+        pulumi.set(self, "service_principal", value)
+
+    @_builtins.property
     @pulumi.getter
     def when(self) -> pulumi.Input[Optional['RuleArgs']]:
         """
@@ -84,6 +100,7 @@ class Stage(pulumi.ComponentResource):
                  opts: Optional[pulumi.ResourceOptions] = None,
                  from_: pulumi.Input[Optional[Sequence[pulumi.Input['Stage']]]] = None,
                  pipeline: pulumi.Input[Optional['Pipeline']] = None,
+                 service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  when: pulumi.Input[Optional[Union['RuleArgs', 'RuleArgsDict', 'outputs.Rule']]] = None,
                  __props__=None):
         """
@@ -95,6 +112,7 @@ class Stage(pulumi.ComponentResource):
         :param pulumi.ResourceOptions opts: Options for the resource.
         :param pulumi.Input[Sequence[pulumi.Input['Stage']]] from_: Upstream stages. Omit for an entry stage.
         :param pulumi.Input['Pipeline'] pipeline: Pipeline that the stage belongs to.
+        :param pulumi.Input[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']] service_principal: Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline.
         :param pulumi.Input[Union['RuleArgs', 'RuleArgsDict', 'outputs.Rule']] when: Optional rule that must pass before the release enters this stage.
         """
         ...
@@ -125,6 +143,7 @@ class Stage(pulumi.ComponentResource):
                  opts: Optional[pulumi.ResourceOptions] = None,
                  from_: pulumi.Input[Optional[Sequence[pulumi.Input['Stage']]]] = None,
                  pipeline: pulumi.Input[Optional['Pipeline']] = None,
+                 service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  when: pulumi.Input[Optional[Union['RuleArgs', 'RuleArgsDict', 'outputs.Rule']]] = None,
                  __props__=None):
         opts = pulumi.ResourceOptions.merge(_utilities.get_resource_opts_defaults(), opts)
@@ -141,6 +160,7 @@ class Stage(pulumi.ComponentResource):
             if pipeline is None and not opts.urn:
                 raise TypeError("Missing required property 'pipeline'")
             __props__.__dict__["pipeline"] = pipeline
+            __props__.__dict__["service_principal"] = service_principal
             __props__.__dict__["when"] = when
         super(Stage, __self__).__init__(
             'delivery:index:Stage',

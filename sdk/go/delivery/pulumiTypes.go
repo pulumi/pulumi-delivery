@@ -440,9 +440,9 @@ func (o ImageCredentialsPtrOutput) Username() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipal struct {
-	// Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+	// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 	TeamName *string `pulumi:"teamName"`
 	// ID or login of a user-defined service principal. Cannot be set together with teamName.
 	UserId *string `pulumi:"userId"`
@@ -459,9 +459,9 @@ type PipelineServicePrincipalInput interface {
 	ToPipelineServicePrincipalOutputWithContext(context.Context) PipelineServicePrincipalOutput
 }
 
-// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipalArgs struct {
-	// Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+	// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 	TeamName pulumi.StringPtrInput `pulumi:"teamName"`
 	// ID or login of a user-defined service principal. Cannot be set together with teamName.
 	UserId pulumi.StringPtrInput `pulumi:"userId"`
@@ -520,7 +520,7 @@ func (i *pipelineServicePrincipalPtrType) ToPipelineServicePrincipalPtrOutputWit
 	return pulumi.ToOutputWithContext(ctx, i).(PipelineServicePrincipalPtrOutput)
 }
 
-// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
+// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipalOutput struct{ *pulumi.OutputState }
 
 func (PipelineServicePrincipalOutput) ElementType() reflect.Type {
@@ -545,7 +545,7 @@ func (o PipelineServicePrincipalOutput) ToPipelineServicePrincipalPtrOutputWithC
 	}).(PipelineServicePrincipalPtrOutput)
 }
 
-// Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 func (o PipelineServicePrincipalOutput) TeamName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v PipelineServicePrincipal) *string { return v.TeamName }).(pulumi.StringPtrOutput)
 }
@@ -579,7 +579,7 @@ func (o PipelineServicePrincipalPtrOutput) Elem() PipelineServicePrincipalOutput
 	}).(PipelineServicePrincipalOutput)
 }
 
-// Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId.
+// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 func (o PipelineServicePrincipalPtrOutput) TeamName() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *PipelineServicePrincipal) *string {
 		if v == nil {
@@ -1401,6 +1401,8 @@ type StacksEntry struct {
 	PreRunCommands []string `pulumi:"preRunCommands"`
 	// Pool that runs the update.
 	Runtime *WorkflowsRuntime `pulumi:"runtime"`
+	// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 	// VCS source to check out. The update uses the commit of the run for this source.
 	Source interface{} `pulumi:"source"`
 	// Target stack as project/stack. It must exist before the first run, in the organization of the pipeline.
@@ -1434,6 +1436,8 @@ type StacksEntryArgs struct {
 	PreRunCommands pulumi.StringArrayInput `pulumi:"preRunCommands"`
 	// Pool that runs the update.
 	Runtime WorkflowsRuntimeInput `pulumi:"runtime"`
+	// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+	ServicePrincipal PipelineServicePrincipalPtrInput `pulumi:"servicePrincipal"`
 	// VCS source to check out. The update uses the commit of the run for this source.
 	Source pulumi.Input `pulumi:"source"`
 	// Target stack as project/stack. It must exist before the first run, in the organization of the pipeline.
@@ -1522,6 +1526,11 @@ func (o StacksEntryOutput) PreRunCommands() pulumi.StringArrayOutput {
 // Pool that runs the update.
 func (o StacksEntryOutput) Runtime() WorkflowsRuntimeOutput {
 	return o.ApplyT(func(v StacksEntry) *WorkflowsRuntime { return v.Runtime }).(WorkflowsRuntimeOutput)
+}
+
+// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
+func (o StacksEntryOutput) ServicePrincipal() PipelineServicePrincipalPtrOutput {
+	return o.ApplyT(func(v StacksEntry) *PipelineServicePrincipal { return v.ServicePrincipal }).(PipelineServicePrincipalPtrOutput)
 }
 
 // VCS source to check out. The update uses the commit of the run for this source.

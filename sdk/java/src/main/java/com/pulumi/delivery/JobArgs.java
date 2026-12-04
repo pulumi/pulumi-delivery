@@ -14,6 +14,7 @@ import com.pulumi.delivery.OriginSource;
 import com.pulumi.delivery.Stage;
 import com.pulumi.delivery.WorkflowsRuntime;
 import com.pulumi.delivery.inputs.ImageArgs;
+import com.pulumi.delivery.inputs.PipelineServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
 import java.lang.Object;
 import java.lang.String;
@@ -119,6 +120,21 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
     }
 
     /**
+     * Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+     * 
+     */
+    @Import(name="servicePrincipal")
+    private @Nullable Output<PipelineServicePrincipalArgs> servicePrincipal;
+
+    /**
+     * @return Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+     * 
+     */
+    public Optional<Output<PipelineServicePrincipalArgs>> servicePrincipal() {
+        return Optional.ofNullable(this.servicePrincipal);
+    }
+
+    /**
      * VCS source to check out.
      * 
      */
@@ -172,6 +188,7 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
         this.image = $.image;
         this.preRunCommands = $.preRunCommands;
         this.runtime = $.runtime;
+        this.servicePrincipal = $.servicePrincipal;
         this.source = $.source;
         this.stage = $.stage;
         this.timeout = $.timeout;
@@ -329,6 +346,27 @@ public final class JobArgs extends com.pulumi.resources.ResourceArgs {
          */
         public Builder runtime(WorkflowsRuntime runtime) {
             return runtime(Output.of(runtime));
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(@Nullable Output<PipelineServicePrincipalArgs> servicePrincipal) {
+            $.servicePrincipal = servicePrincipal;
+            return this;
+        }
+
+        /**
+         * @param servicePrincipal Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder servicePrincipal(PipelineServicePrincipalArgs servicePrincipal) {
+            return servicePrincipal(Output.of(servicePrincipal));
         }
 
         /**
