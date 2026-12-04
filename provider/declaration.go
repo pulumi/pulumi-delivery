@@ -134,12 +134,19 @@ func (d declaration) request(ctx context.Context, inputs property.Map) (cloudcli
 	}, nil
 }
 
-// timeoutsInSeconds replaces the timeout of a Job, and of each entry of a Stacks resource, with the number of seconds
-// that the service reads. Only the request changes: the component keeps the duration the user wrote.
+// timeoutsInSeconds replaces the timeout of a Job, of each entry of a Stacks resource, and the durations of the http
+// rules of a Stage, with the number of seconds that the service reads. Only the request changes: the component keeps
+// the duration the user wrote.
 func timeoutsInSeconds(typ string, inputs property.Map) property.Map {
 	switch typ {
 	case typeJob:
-		return withSeconds(inputs)
+		return withSeconds(inputs, "timeout")
+	case typeStage:
+		when, ok := inputs.GetOk("when")
+		if !ok {
+			return inputs
+		}
+		return inputs.Set("when", ruleInSeconds(when))
 	case typeStacks:
 		stacks, ok := inputs.GetOk("stacks")
 		if !ok || !stacks.IsMap() {
@@ -148,7 +155,7 @@ func timeoutsInSeconds(typ string, inputs property.Map) property.Map {
 		entries := map[string]property.Value{}
 		for name, entry := range stacks.AsMap().AsMap() {
 			if entry.IsMap() {
-				entry = property.New(withSeconds(entry.AsMap())).WithSecret(entry.Secret()).WithDependencies(entry.Dependencies())
+				entry = property.New(withSeconds(entry.AsMap(), "timeout")).WithSecret(entry.Secret()).WithDependencies(entry.Dependencies())
 			}
 			entries[name] = entry
 		}
@@ -157,16 +164,38 @@ func timeoutsInSeconds(typ string, inputs property.Map) property.Map {
 	return inputs
 }
 
-func withSeconds(member property.Map) property.Map {
-	timeout, ok := member.GetOk("timeout")
-	if !ok || !timeout.IsString() || timeout.AsString() == "" {
-		return member
+// ruleInSeconds replaces the durations of an http rule, and of the http rules inside an all or any rule.
+func ruleInSeconds(rule property.Value) property.Value {
+	if !rule.IsMap() {
+		return rule
 	}
-	d, err := time.ParseDuration(timeout.AsString())
-	if err != nil {
-		return member
+	fields := rule.AsMap()
+	if kind, ok := fields.GetOk("kind"); ok && kind.IsString() && kind.AsString() == "http" {
+		fields = withSeconds(fields, "interval", "requestTimeout", "timeout")
 	}
-	return member.Set("timeout", property.New(d.Seconds()).WithSecret(timeout.Secret()).WithDependencies(timeout.Dependencies()))
+	if rules, ok := fields.GetOk("rules"); ok && rules.IsArray() {
+		items := make([]property.Value, 0, rules.AsArray().Len())
+		for _, item := range rules.AsArray().AsSlice() {
+			items = append(items, ruleInSeconds(item))
+		}
+		fields = fields.Set("rules", property.New(property.NewArray(items)).WithSecret(rules.Secret()).WithDependencies(rules.Dependencies()))
+	}
+	return property.New(fields).WithSecret(rule.Secret()).WithDependencies(rule.Dependencies())
+}
+
+func withSeconds(fields property.Map, keys ...string) property.Map {
+	for _, key := range keys {
+		value, ok := fields.GetOk(key)
+		if !ok || !value.IsString() || value.AsString() == "" {
+			continue
+		}
+		d, err := time.ParseDuration(value.AsString())
+		if err != nil {
+			continue
+		}
+		fields = fields.Set(key, property.New(d.Seconds()).WithSecret(value.Secret()).WithDependencies(value.Dependencies()))
+	}
+	return fields
 }
 
 // forChild is the same declaration as inputs of the child resource. The inputs keep their secrets, so the
