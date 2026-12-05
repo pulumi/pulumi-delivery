@@ -37,6 +37,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &GitLabSource{}
 	case "delivery:index:Job":
 		r = &Job{}
+	case "delivery:index:OriginSource":
+		r = &OriginSource{}
 	case "delivery:index:Pipeline":
 		r = &Pipeline{}
 	case "delivery:index:PipelineSource":

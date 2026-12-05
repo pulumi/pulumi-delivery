@@ -57,22 +57,24 @@ type Agent struct {
 }
 
 type StageArgs struct {
-	Pipeline any   `pulumi:"pipeline"`
-	From     []any `pulumi:"from,optional"`
-	When     *Rule `pulumi:"when,optional"`
+	Pipeline         any                       `pulumi:"pipeline"`
+	From             []any                     `pulumi:"from,optional"`
+	When             *Rule                     `pulumi:"when,optional"`
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 type Stage struct{ pulumi.ResourceState }
 
 type JobArgs struct {
-	Stage          any               `pulumi:"stage"`
-	Source         any               `pulumi:"source"`
-	Directory      string            `pulumi:"directory"`
-	Command        string            `pulumi:"command"`
-	Environment    map[string]string `pulumi:"environment,optional"`
-	Timeout        string            `pulumi:"timeout,optional"`
-	Runtime        any               `pulumi:"runtime,optional"`
-	Image          *Image            `pulumi:"image,optional"`
-	PreRunCommands []string          `pulumi:"preRunCommands,optional"`
+	Stage            any                       `pulumi:"stage"`
+	Source           any                       `pulumi:"source"`
+	Directory        string                    `pulumi:"directory"`
+	Command          string                    `pulumi:"command"`
+	Environment      map[string]string         `pulumi:"environment,optional"`
+	Timeout          string                    `pulumi:"timeout,optional"`
+	Runtime          any                       `pulumi:"runtime,optional"`
+	Image            *Image                    `pulumi:"image,optional"`
+	PreRunCommands   []string                  `pulumi:"preRunCommands,optional"`
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 type Job struct {
 	pulumi.ResourceState
@@ -84,15 +86,16 @@ type Job struct {
 
 // StacksEntry is one stack that a Stacks resource updates.
 type StacksEntry struct {
-	Stack          string            `pulumi:"stack"`
-	Source         any               `pulumi:"source"`
-	Directory      string            `pulumi:"directory"`
-	Config         map[string]string `pulumi:"config,optional"`
-	Environment    map[string]string `pulumi:"environment,optional"`
-	Timeout        string            `pulumi:"timeout,optional"`
-	Runtime        any               `pulumi:"runtime,optional"`
-	Image          *Image            `pulumi:"image,optional"`
-	PreRunCommands []string          `pulumi:"preRunCommands,optional"`
+	Stack            string                    `pulumi:"stack"`
+	Source           any                       `pulumi:"source"`
+	Directory        string                    `pulumi:"directory"`
+	Config           map[string]string         `pulumi:"config,optional"`
+	Environment      map[string]string         `pulumi:"environment,optional"`
+	Timeout          string                    `pulumi:"timeout,optional"`
+	Runtime          any                       `pulumi:"runtime,optional"`
+	Image            *Image                    `pulumi:"image,optional"`
+	PreRunCommands   []string                  `pulumi:"preRunCommands,optional"`
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
 }
 
 // Image is the container image that a member runs in.
@@ -149,6 +152,10 @@ type EntireSource struct {
 	pulumi.ResourceState
 	Commit pulumi.StringOutput `pulumi:"commit"`
 }
+type OriginSource struct {
+	pulumi.ResourceState
+	Commit pulumi.StringOutput `pulumi:"commit"`
+}
 
 type PipelineSourceArgs struct {
 	// Pipeline is the upstream pipeline as project/stack.
@@ -195,6 +202,7 @@ var sourceKinds = map[string]string{
 	"delivery:index:BitbucketSource":   "bitbucket",
 	"delivery:index:AzureDevOpsSource": "azure_devops",
 	"delivery:index:EntireSource":      "entire",
+	"delivery:index:OriginSource":      "origin",
 }
 
 const (

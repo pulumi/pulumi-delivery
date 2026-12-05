@@ -66,6 +66,31 @@
         "maximumRisk"
       ]
     },
+    "delivery:index:HTTPMethod": {
+      "type": "string",
+      "enum": [
+        {
+          "name": "GET",
+          "value": "GET"
+        },
+        {
+          "name": "POST",
+          "value": "POST"
+        },
+        {
+          "name": "PUT",
+          "value": "PUT"
+        },
+        {
+          "name": "PATCH",
+          "value": "PATCH"
+        },
+        {
+          "name": "HEAD",
+          "value": "HEAD"
+        }
+      ]
+    },
     "delivery:index:Image": {
       "description": "Container image that a member runs in.",
       "properties": {
@@ -103,11 +128,11 @@
       ]
     },
     "delivery:index:PipelineServicePrincipal": {
-      "description": "Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.",
+      "description": "Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.",
       "properties": {
         "teamName": {
           "type": "string",
-          "description": "Name of a team. The pipeline runs as the team, with the roles of the team. Cannot be set together with userId."
+          "description": "Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId."
         },
         "userId": {
           "type": "string",
@@ -149,7 +174,7 @@
         },
         "body": {
           "type": "string",
-          "description": "HTTP request body. Secret values stay secret."
+          "description": "HTTP request body, at most 16 KiB. A secret value stays secret."
         },
         "context": {
           "type": "object",
@@ -171,15 +196,11 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "HTTP request headers. Secret values stay secret."
-        },
-        "headersEnvironment": {
-          "type": "string",
-          "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule."
+          "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret."
         },
         "interval": {
           "type": "string",
-          "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds."
+          "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy."
         },
         "kind": {
           "oneOf": [
@@ -193,8 +214,8 @@
           "description": "Kind of the rule. Valid values are approval, decision, http, manual, all, and any."
         },
         "method": {
-          "type": "string",
-          "description": "HTTP request method. The default is GET."
+          "$ref": "#/types/delivery:index:HTTPMethod",
+          "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
         },
         "name": {
           "type": "string",
@@ -207,6 +228,10 @@
           },
           "description": "Named judgments and their deterministic risk thresholds for a decision rule."
         },
+        "requestTimeout": {
+          "type": "string",
+          "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s."
+        },
         "rules": {
           "type": "array",
           "items": {
@@ -216,15 +241,15 @@
         },
         "successExpression": {
           "type": "string",
-          "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules."
+          "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules."
         },
         "timeout": {
           "type": "string",
-          "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20."
+          "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails."
         },
         "url": {
           "type": "string",
-          "description": "URL to call. Required for http rules."
+          "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed."
         }
       },
       "type": "object",
@@ -308,6 +333,10 @@
           "$ref": "#/resources/delivery:index:WorkflowsRuntime",
           "description": "Pool that runs the update."
         },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:PipelineServicePrincipal",
+          "description": "Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline."
+        },
         "source": {
           "oneOf": [
             {
@@ -324,6 +353,9 @@
             },
             {
               "$ref": "#/resources/delivery:index:EntireSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:OriginSource"
             }
           ],
           "description": "VCS source to check out. The update uses the commit of the run for this source."
@@ -457,7 +489,7 @@
         },
         "repository": {
           "type": "string",
-          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository."
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
         },
         "trigger": {
           "oneOf": [
@@ -495,7 +527,7 @@
         },
         "repository": {
           "type": "string",
-          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository."
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
         },
         "trigger": {
           "oneOf": [
@@ -533,7 +565,7 @@
         },
         "repository": {
           "type": "string",
-          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository."
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
         },
         "trigger": {
           "oneOf": [
@@ -571,7 +603,7 @@
         },
         "repository": {
           "type": "string",
-          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository."
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
         },
         "trigger": {
           "oneOf": [
@@ -609,7 +641,7 @@
         },
         "repository": {
           "type": "string",
-          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps and `project/repo` on Entire. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps) or installation (Entire) holds the repository."
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
         },
         "trigger": {
           "oneOf": [
@@ -675,6 +707,10 @@
           "$ref": "#/resources/delivery:index:WorkflowsRuntime",
           "description": "Pool that runs the job."
         },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:PipelineServicePrincipal",
+          "description": "Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline."
+        },
         "source": {
           "oneOf": [
             {
@@ -691,6 +727,9 @@
             },
             {
               "$ref": "#/resources/delivery:index:EntireSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:OriginSource"
             }
           ],
           "description": "VCS source to check out."
@@ -709,6 +748,44 @@
         "source",
         "directory",
         "command"
+      ],
+      "isComponent": true
+    },
+    "delivery:index:OriginSource": {
+      "description": "Declares a Cursor Origin repository and branch. See GitHubSource. Cursor Origin push events do not list the changed files, so a trigger with paths starts a run on every push.",
+      "properties": {
+        "commit": {
+          "type": "string",
+          "description": "Commit of the run for this source. It is unknown during registration and preview."
+        }
+      },
+      "required": [
+        "commit"
+      ],
+      "inputProperties": {
+        "branch": {
+          "type": "string",
+          "description": "Branch of the source."
+        },
+        "repository": {
+          "type": "string",
+          "description": "Repository of the source. Use `owner/repo` on GitHub, `group/subgroup/repo` (the full path) on GitLab, `workspace/repo` on Bitbucket, `org/project/repo` on Azure DevOps, `project/repo` on Entire and `namespace/repo` on Cursor Origin. Pulumi Cloud picks the integration of the organization whose account (GitHub), group (GitLab), workspace (Bitbucket), organization and project (Azure DevOps), installation (Entire) or namespace (Cursor Origin) holds the repository."
+        },
+        "trigger": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/types/delivery:index:SourceTrigger"
+            }
+          ],
+          "description": "Starts a run when someone pushes to the branch. Set true for every push, or { paths } for pushes that change a matching file. If you omit it, the source is part of the release but never starts a run."
+        }
+      },
+      "requiredInputs": [
+        "repository",
+        "branch"
       ],
       "isComponent": true
     },
@@ -829,6 +906,10 @@
           "$ref": "#/resources/delivery:index:Pipeline",
           "description": "Pipeline that the stage belongs to."
         },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:PipelineServicePrincipal",
+          "description": "Service principal or team that the jobs and stacks of the stage run as, unless they name their own. Without it, they run as the pipeline."
+        },
         "when": {
           "$ref": "#/types/delivery:index:Rule",
           "description": "Optional rule that must pass before the release enters this stage."
@@ -899,7 +980,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -921,15 +1002,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -937,8 +1014,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -951,6 +1028,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -959,15 +1040,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },
@@ -1010,7 +1091,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -1032,15 +1113,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1048,8 +1125,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -1062,6 +1139,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -1070,15 +1151,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },
@@ -1122,7 +1203,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -1144,15 +1225,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1160,8 +1237,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -1174,6 +1251,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -1182,15 +1263,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },
@@ -1244,7 +1325,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -1266,15 +1347,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1282,8 +1359,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -1296,6 +1373,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -1304,15 +1385,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },
@@ -1323,48 +1404,48 @@
       }
     },
     "delivery:index:http": {
-      "description": "Builds an http rule for the when property of a Stage. The gate calls the URL until the success expression is true.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nconst prod = new delivery.Stage(\"prod\", {\n    pipeline,\n    from: [dev],\n    when: delivery.http({ url: \"https://example.com/check\", successExpression: \"status == 'ok'\" }),\n});\n```",
+      "description": "Builds an http rule for the when property of a Stage. Delivery calls the URL at an interval, and the gate passes when the success expression is true. A request error or a check that does not pass never fails the run by itself. The gate keeps waiting until a check passes or the timeout (24h by default) ends the run. You can also cancel the run. A request can repeat, so the endpoint must be safe to call more than once. The console shows the result of the last check, not the URL, headers, body or expression. Do not put secrets in the name or description, because the console shows them. See the Gates section of the guide for the expression syntax.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nconst prod = new delivery.Stage(\"prod\", {\n    pipeline,\n    from: [dev],\n    when: delivery.http({ url: \"https://example.com/check\", successExpression: \"status == 200 && body.status == \\\"ok\\\"\" }),\n});\n```",
       "inputs": {
         "description": "HTTP rule settings.",
         "properties": {
           "body": {
             "type": "string",
-            "description": "HTTP request body. Secret values stay secret."
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret."
           },
           "headers": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret."
-          },
-          "headersEnvironment": {
-            "type": "string",
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule."
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret."
           },
           "interval": {
             "type": "string",
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds."
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy."
           },
           "method": {
-            "type": "string",
-            "description": "HTTP request method. The default is GET."
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "type": "string",
-            "description": "Rule name. Omit it to let Delivery assign one."
+            "description": "Rule name. Omit it to let Delivery assign one. The console shows the name, so do not put a secret in it."
+          },
+          "requestTimeout": {
+            "type": "string",
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s."
           },
           "successExpression": {
             "type": "string",
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required."
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required."
           },
           "timeout": {
             "type": "string",
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20."
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails."
           },
           "url": {
             "type": "string",
-            "description": "URL to call. Required."
+            "description": "URL to call. Required. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed."
           }
         },
         "type": "object",
@@ -1384,7 +1465,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -1406,15 +1487,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1422,8 +1499,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -1436,6 +1513,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -1444,15 +1525,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },
@@ -1489,7 +1570,7 @@
             "type": "array"
           },
           "body": {
-            "description": "HTTP request body. Secret values stay secret.",
+            "description": "HTTP request body, at most 16 KiB. A secret value stays secret.",
             "type": "string"
           },
           "context": {
@@ -1511,15 +1592,11 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "HTTP request headers. Secret values stay secret.",
+            "description": "HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.",
             "type": "object"
           },
-          "headersEnvironment": {
-            "description": "Name of an ESC environment that exports values.headers. Delivery sends these headers first, then the headers of the rule.",
-            "type": "string"
-          },
           "interval": {
-            "description": "Time between HTTP requests, as a Go duration, such as 1m. Use a whole number of seconds. The minimum is 60 seconds.",
+            "description": "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.",
             "type": "string"
           },
           "kind": {
@@ -1527,8 +1604,8 @@
             "type": "string"
           },
           "method": {
-            "description": "HTTP request method. The default is GET.",
-            "type": "string"
+            "$ref": "#/types/delivery:index:HTTPMethod",
+            "description": "HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET."
           },
           "name": {
             "description": "Rule name. Omit it to let Delivery assign one.",
@@ -1541,6 +1618,10 @@
             "description": "Named judgments and their deterministic risk thresholds for a decision rule.",
             "type": "object"
           },
+          "requestTimeout": {
+            "description": "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.",
+            "type": "string"
+          },
           "rules": {
             "description": "Child rules for all and any rules. At least one is required.",
             "items": {
@@ -1549,15 +1630,15 @@
             "type": "array"
           },
           "successExpression": {
-            "description": "JMESPath expression that Delivery evaluates on the status, headers and body of the HTTP response. The rule passes when the result is true. Required for http rules.",
+            "description": "CEL expression that decides whether the gate passes. It must return a boolean. It can use `status` (the HTTP status code), `headers` (response header names in lower case) and `body` (the parsed JSON, or the text when the body is not JSON), for example `status == 200 && body.status == \"ok\"`. At most 1024 bytes. A field that the response lacks keeps the gate waiting; guard optional fields with `has()`. Required for http rules.",
             "type": "string"
           },
           "timeout": {
-            "description": "Timeout of each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20.",
+            "description": "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.",
             "type": "string"
           },
           "url": {
-            "description": "URL to call. Required for http rules.",
+            "description": "URL to call. Required for http rules. It must use https, contain no credentials, be at most 2048 bytes and point to a public address. Redirects are not followed.",
             "type": "string"
           }
         },

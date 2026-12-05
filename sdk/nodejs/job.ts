@@ -7,7 +7,7 @@ import * as outputs from "./types/output";
 import * as enums from "./types/enums";
 import * as utilities from "./utilities";
 
-import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, Stage, WorkflowsRuntime} from "./index";
+import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, Stage, WorkflowsRuntime} from "./index";
 
 /**
  * Declares a command that a run executes in a stage. Delivery checks out the source at the commit of the run and runs the command in directory.
@@ -80,6 +80,7 @@ export class Job extends pulumi.ComponentResource {
             resourceInputs["image"] = args?.image;
             resourceInputs["preRunCommands"] = args?.preRunCommands;
             resourceInputs["runtime"] = args?.runtime;
+            resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["source"] = args?.source;
             resourceInputs["stage"] = args?.stage;
             resourceInputs["timeout"] = args?.timeout;
@@ -121,9 +122,13 @@ export interface JobArgs {
      */
     runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
     /**
+     * Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
+     */
+    servicePrincipal?: pulumi.Input<inputs.PipelineServicePrincipalArgs | undefined>;
+    /**
      * VCS source to check out.
      */
-    source: pulumi.Input<GitHubSource | GitLabSource | BitbucketSource | AzureDevOpsSource | EntireSource>;
+    source: pulumi.Input<GitHubSource | GitLabSource | BitbucketSource | AzureDevOpsSource | EntireSource | OriginSource>;
     /**
      * Stage that the job runs in.
      */
