@@ -536,8 +536,8 @@ func validateInputs(typ string, inputs property.Map) error {
 	}
 	switch typ {
 	case typePipeline:
-		if _, ok := inputs.GetOk("runtime"); ok {
-			if err := requireRef(inputs, "runtime", "delivery:index:WorkflowsRuntime"); err != nil {
+		if _, ok := inputs.GetOk("runner"); ok {
+			if err := requireRef(inputs, "runner", "delivery:index:Runner"); err != nil {
 				return err
 			}
 		}
@@ -589,8 +589,8 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := validateTimeout(inputs); err != nil {
 			return err
 		}
-		if _, ok := inputs.GetOk("runtime"); ok {
-			if err := requireRef(inputs, "runtime", "delivery:index:WorkflowsRuntime"); err != nil {
+		if _, ok := inputs.GetOk("runner"); ok {
+			if err := requireRef(inputs, "runner", "delivery:index:Runner"); err != nil {
 				return err
 			}
 		}
@@ -761,8 +761,8 @@ func validateStacks(inputs property.Map) error {
 		if err := requiredUnlessUnknown(entry, stringInput(entry, "directory"), "directory"); err != nil {
 			return fail(err)
 		}
-		if _, ok := entry.GetOk("runtime"); ok {
-			if err := requireRef(entry, "runtime", "delivery:index:WorkflowsRuntime"); err != nil {
+		if _, ok := entry.GetOk("runner"); ok {
+			if err := requireRef(entry, "runner", "delivery:index:Runner"); err != nil {
 				return fail(err)
 			}
 		}

@@ -16,7 +16,7 @@ import (
 
 type PipelineArgs struct {
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
-	Runtime          any                       `pulumi:"runtime,optional"`
+	Runner           any                       `pulumi:"runner,optional"`
 }
 
 type PipelineServicePrincipal struct {
@@ -71,7 +71,7 @@ type JobArgs struct {
 	Command          string                    `pulumi:"command"`
 	Environment      map[string]string         `pulumi:"environment,optional"`
 	Timeout          string                    `pulumi:"timeout,optional"`
-	Runtime          any                       `pulumi:"runtime,optional"`
+	Runner           any                       `pulumi:"runner,optional"`
 	Image            *Image                    `pulumi:"image,optional"`
 	PreRunCommands   []string                  `pulumi:"preRunCommands,optional"`
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
@@ -92,7 +92,7 @@ type StacksEntry struct {
 	Config           map[string]string         `pulumi:"config,optional"`
 	Environment      map[string]string         `pulumi:"environment,optional"`
 	Timeout          string                    `pulumi:"timeout,optional"`
-	Runtime          any                       `pulumi:"runtime,optional"`
+	Runner           any                       `pulumi:"runner,optional"`
 	Image            *Image                    `pulumi:"image,optional"`
 	PreRunCommands   []string                  `pulumi:"preRunCommands,optional"`
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`

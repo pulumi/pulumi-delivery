@@ -281,6 +281,20 @@
         }
       ]
     },
+    "delivery:index:RunnerArgs": {
+      "description": "Pool selection.",
+      "properties": {
+        "pool": {
+          "type": "string",
+          "description": "Pool name. The resource returns it unchanged as ref.",
+          "replaceOnChanges": true
+        }
+      },
+      "type": "object",
+      "required": [
+        "pool"
+      ]
+    },
     "delivery:index:SourceTrigger": {
       "description": "Limits the pushes that start a run.",
       "properties": {
@@ -329,8 +343,8 @@
           },
           "description": "Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step."
         },
-        "runtime": {
-          "$ref": "#/resources/delivery:index:WorkflowsRuntime",
+        "runner": {
+          "$ref": "#/resources/delivery:index:Runner",
           "description": "Pool that runs the update."
         },
         "servicePrincipal": {
@@ -374,20 +388,6 @@
         "stack",
         "source",
         "directory"
-      ]
-    },
-    "delivery:index:WorkflowsRuntimeArgs": {
-      "description": "Pool selection.",
-      "properties": {
-        "agentPool": {
-          "type": "string",
-          "description": "Pool identifier. The resource returns it unchanged as ref.",
-          "replaceOnChanges": true
-        }
-      },
-      "type": "object",
-      "required": [
-        "agentPool"
       ]
     }
   },
@@ -703,8 +703,8 @@
           },
           "description": "Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step."
         },
-        "runtime": {
-          "$ref": "#/resources/delivery:index:WorkflowsRuntime",
+        "runner": {
+          "$ref": "#/resources/delivery:index:Runner",
           "description": "Pool that runs the job."
         },
         "servicePrincipal": {
@@ -801,8 +801,8 @@
         "releaseNumber"
       ],
       "inputProperties": {
-        "runtime": {
-          "$ref": "#/resources/delivery:index:WorkflowsRuntime",
+        "runner": {
+          "$ref": "#/resources/delivery:index:Runner",
           "description": "Pool that runs the pipeline program."
         },
         "servicePrincipal": {
@@ -855,6 +855,31 @@
         "stage"
       ],
       "isComponent": true
+    },
+    "delivery:index:Runner": {
+      "description": "Selects the pool that runs the work of a member or the pipeline program.",
+      "properties": {
+        "inputs": {
+          "$ref": "#/types/delivery:index:RunnerArgs"
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "inputs",
+        "ref"
+      ],
+      "inputProperties": {
+        "pool": {
+          "type": "string",
+          "description": "Pool name. The resource returns it unchanged as ref.",
+          "replaceOnChanges": true
+        }
+      },
+      "requiredInputs": [
+        "pool"
+      ]
     },
     "delivery:index:Stacks": {
       "description": "Updates one or more existing stacks in a stage. Each entry of stacks updates one target stack. Delivery checks out the source of the entry at the commit of the run and runs pulumi up on the target stack.\n\nCreate each target stack before the first run. A target stack must be an ordinary stack in the organization of the pipeline.\n\nThe entries of a group run together. They can read the new outputs of each other through stack references. The group is one unit for dependencies and retries. A resource that uses an output of one entry waits for the whole group. If one entry fails, a retry runs every entry again. Each entry uses one slot of the concurrent job limit of the organization. A group with more entries than the limit can block itself. Delivery fails it after 2 hours without progress.\n\nIf the output of one entry is secret, all outputs of the group are secret.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nnew delivery.Stacks(\"dev\", {\n    stage: dev,\n    stacks: {\n        api: { stack: \"shop-infra/dev\", source: code, directory: \"infra\", config: { environment: \"dev\" } },\n    },\n});\n```",
@@ -919,31 +944,6 @@
         "pipeline"
       ],
       "isComponent": true
-    },
-    "delivery:index:WorkflowsRuntime": {
-      "description": "Selects the pool that runs the work of a member or the pipeline program.",
-      "properties": {
-        "inputs": {
-          "$ref": "#/types/delivery:index:WorkflowsRuntimeArgs"
-        },
-        "ref": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "inputs",
-        "ref"
-      ],
-      "inputProperties": {
-        "agentPool": {
-          "type": "string",
-          "description": "Pool identifier. The resource returns it unchanged as ref.",
-          "replaceOnChanges": true
-        }
-      },
-      "requiredInputs": [
-        "agentPool"
-      ]
     }
   },
   "functions": {

@@ -20,7 +20,7 @@ __all__ = [
     'DecisionQuestion',
     'ProgramSource',
     'Rule',
-    'WorkflowsRuntimeArgs',
+    'RunnerArgs',
 ]
 
 @pulumi.output_type
@@ -308,42 +308,25 @@ class Rule(dict):
 
 
 @pulumi.output_type
-class WorkflowsRuntimeArgs(dict):
+class RunnerArgs(dict):
     """
     Pool selection.
     """
-    @staticmethod
-    def __key_warning(key: str):
-        suggest = None
-        if key == "agentPool":
-            suggest = "agent_pool"
-
-        if suggest:
-            pulumi.log.warn(f"Key '{key}' not found in WorkflowsRuntimeArgs. Access the value via the '{suggest}' property getter instead.")
-
-    def __getitem__(self, key: str) -> Any:
-        WorkflowsRuntimeArgs.__key_warning(key)
-        return super().__getitem__(key)
-
-    def get(self, key: str, default = None) -> Any:
-        WorkflowsRuntimeArgs.__key_warning(key)
-        return super().get(key, default)
-
     def __init__(__self__, *,
-                 agent_pool: _builtins.str):
+                 pool: _builtins.str):
         """
         Pool selection.
 
-        :param _builtins.str agent_pool: Pool identifier. The resource returns it unchanged as ref.
+        :param _builtins.str pool: Pool name. The resource returns it unchanged as ref.
         """
-        pulumi.set(__self__, "agent_pool", agent_pool)
+        pulumi.set(__self__, "pool", pool)
 
     @_builtins.property
-    @pulumi.getter(name="agentPool")
-    def agent_pool(self) -> _builtins.str:
+    @pulumi.getter
+    def pool(self) -> _builtins.str:
         """
-        Pool identifier. The resource returns it unchanged as ref.
+        Pool name. The resource returns it unchanged as ref.
         """
-        return pulumi.get(self, "agent_pool")
+        return pulumi.get(self, "pool")
 
 

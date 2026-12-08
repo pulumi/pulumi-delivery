@@ -57,8 +57,8 @@ namespace Pulumi.Delivery
         /// <summary>
         /// Pool that runs the pipeline program.
         /// </summary>
-        [Input("runtime")]
-        public Input<Pulumi.Delivery.WorkflowsRuntime>? Runtime { get; set; }
+        [Input("runner")]
+        public Input<Pulumi.Delivery.Runner>? Runner { get; set; }
 
         /// <summary>
         /// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.

@@ -6,7 +6,7 @@ import * as inputs from "../types/input";
 import * as outputs from "../types/output";
 import * as enums from "../types/enums";
 
-import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, WorkflowsRuntime} from "..";
+import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, Runner} from "..";
 
 /**
  * One narrow judgment in a decision rule.
@@ -273,7 +273,7 @@ export interface StacksEntryArgs {
     /**
      * Pool that runs the update.
      */
-    runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
+    runner?: pulumi.Input<Runner | undefined>;
     /**
      * Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
      */
@@ -291,4 +291,3 @@ export interface StacksEntryArgs {
      */
     timeout?: pulumi.Input<string | undefined>;
 }
-

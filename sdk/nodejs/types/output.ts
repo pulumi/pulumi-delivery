@@ -6,7 +6,7 @@ import * as inputs from "../types/input";
 import * as outputs from "../types/output";
 import * as enums from "../types/enums";
 
-import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, WorkflowsRuntime} from "..";
+import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, Runner} from "..";
 
 /**
  * One narrow judgment in a decision rule.
@@ -113,10 +113,10 @@ export interface Rule {
 /**
  * Pool selection.
  */
-export interface WorkflowsRuntimeArgs {
+export interface RunnerArgs {
     /**
-     * Pool identifier. The resource returns it unchanged as ref.
+     * Pool name. The resource returns it unchanged as ref.
      */
-    agentPool: string;
+    pool: string;
 }
 

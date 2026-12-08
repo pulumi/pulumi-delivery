@@ -11,7 +11,7 @@ import com.pulumi.delivery.EntireSource;
 import com.pulumi.delivery.GitHubSource;
 import com.pulumi.delivery.GitLabSource;
 import com.pulumi.delivery.OriginSource;
-import com.pulumi.delivery.WorkflowsRuntime;
+import com.pulumi.delivery.Runner;
 import com.pulumi.delivery.inputs.ImageArgs;
 import com.pulumi.delivery.inputs.PipelineServicePrincipalArgs;
 import com.pulumi.exceptions.MissingRequiredPropertyException;
@@ -111,15 +111,15 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
      * Pool that runs the update.
      * 
      */
-    @Import(name="runtime")
-    private @Nullable Output<WorkflowsRuntime> runtime;
+    @Import(name="runner")
+    private @Nullable Output<Runner> runner;
 
     /**
      * @return Pool that runs the update.
      * 
      */
-    public Optional<Output<WorkflowsRuntime>> runtime() {
-        return Optional.ofNullable(this.runtime);
+    public Optional<Output<Runner>> runner() {
+        return Optional.ofNullable(this.runner);
     }
 
     /**
@@ -190,7 +190,7 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
         this.environment = $.environment;
         this.image = $.image;
         this.preRunCommands = $.preRunCommands;
-        this.runtime = $.runtime;
+        this.runner = $.runner;
         this.servicePrincipal = $.servicePrincipal;
         this.source = $.source;
         this.stack = $.stack;
@@ -331,24 +331,24 @@ public final class StacksEntryArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param runtime Pool that runs the update.
+         * @param runner Pool that runs the update.
          * 
          * @return builder
          * 
          */
-        public Builder runtime(@Nullable Output<WorkflowsRuntime> runtime) {
-            $.runtime = runtime;
+        public Builder runner(@Nullable Output<Runner> runner) {
+            $.runner = runner;
             return this;
         }
 
         /**
-         * @param runtime Pool that runs the update.
+         * @param runner Pool that runs the update.
          * 
          * @return builder
          * 
          */
-        public Builder runtime(WorkflowsRuntime runtime) {
-            return runtime(Output.of(runtime));
+        public Builder runner(Runner runner) {
+            return runner(Output.of(runner));
         }
 
         /**

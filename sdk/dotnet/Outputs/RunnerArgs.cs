@@ -14,17 +14,17 @@ namespace Pulumi.Delivery.Outputs
     /// Pool selection.
     /// </summary>
     [OutputType]
-    public sealed class WorkflowsRuntimeArgs
+    public sealed class RunnerArgs
     {
         /// <summary>
-        /// Pool identifier. The resource returns it unchanged as ref.
+        /// Pool name. The resource returns it unchanged as ref.
         /// </summary>
-        public readonly string AgentPool;
+        public readonly string Pool;
 
         [OutputConstructor]
-        private WorkflowsRuntimeArgs(string agentPool)
+        private RunnerArgs(string pool)
         {
-            AgentPool = agentPool;
+            Pool = pool;
         }
     }
 }

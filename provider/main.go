@@ -53,7 +53,7 @@ func newProvider() (p.Provider, error) {
 		WithModuleMap(map[tokens.ModuleName]tokens.ModuleName{"provider": "index"}).
 		WithResources(
 			infer.Resource(&MemberRun{sess: sess}),
-			infer.Resource(&WorkflowsRuntime{}),
+			infer.Resource(&Runner{}),
 		).
 		WithComponents(
 			infer.ComponentF(notInferred[PipelineArgs, *Pipeline]),
