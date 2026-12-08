@@ -623,7 +623,7 @@ func TestJobRunnerMustBeARunnerReference(t *testing.T) {
 	}
 }
 
-func TestPipelineRuntimeIsDeclared(t *testing.T) {
+func TestPipelineRunnerIsDeclared(t *testing.T) {
 	service := newFakeService(t)
 	request := pipelineRequest(false)
 	request.Inputs = request.Inputs.Set("runner", property.New(property.ResourceReference{
@@ -639,7 +639,7 @@ func TestPipelineRuntimeIsDeclared(t *testing.T) {
 	assert.Equal(t, "pool-1", decoded["runner"].ResourceReferenceValue().ID.StringValue())
 }
 
-func TestPipelineRuntimeNullOrUnknownPasses(t *testing.T) {
+func TestPipelineRunnerNullOrUnknownPasses(t *testing.T) {
 	newFakeService(t)
 	server := newServer(t)
 	for name, runner := range map[string]property.Value{
