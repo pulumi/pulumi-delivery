@@ -7,7 +7,7 @@ import * as outputs from "./types/output";
 import * as enums from "./types/enums";
 import * as utilities from "./utilities";
 
-import {WorkflowsRuntime} from "./index";
+import {Runner} from "./index";
 
 /**
  * Declares the pipeline. It gives the release number of the run. Set delivery:source in the stack config to tell Delivery where the program lives. A program has one Pipeline.
@@ -54,7 +54,7 @@ export class Pipeline extends pulumi.ComponentResource {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
-            resourceInputs["runtime"] = args?.runtime;
+            resourceInputs["runner"] = args?.runner;
             resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["releaseNumber"] = undefined /*out*/;
         } else {
@@ -72,7 +72,7 @@ export interface PipelineArgs {
     /**
      * Pool that runs the pipeline program.
      */
-    runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
+    runner?: pulumi.Input<Runner | undefined>;
     /**
      * Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
      */

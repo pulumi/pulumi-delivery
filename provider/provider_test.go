@@ -732,6 +732,28 @@ func TestSchemaOfTheServicePrincipalOfStagesJobsAndEntries(t *testing.T) {
 	assert.False(t, ok, "stages, jobs and entries share the type of the Pipeline")
 }
 
+func TestSchemaOfTheRunner(t *testing.T) {
+	resp, err := newServer(t).GetSchema(p.GetSchemaRequest{})
+	require.NoError(t, err)
+	var schema struct {
+		Resources map[string]struct {
+			Inputs   map[string]json.RawMessage `json:"inputProperties"`
+			Required []string                   `json:"requiredInputs"`
+		} `json:"resources"`
+		Types map[string]struct {
+			Properties map[string]json.RawMessage `json:"properties"`
+		} `json:"types"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(resp.Schema), &schema))
+	ref := `{"$ref":"#/resources/delivery:index:Runner"}`
+	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typePipeline].Inputs["runner"]))
+	assert.JSONEq(t, ref, stripDescription(t, schema.Resources[typeJob].Inputs["runner"]))
+	assert.JSONEq(t, ref, stripDescription(t, schema.Types["delivery:index:StacksEntry"].Properties["runner"]))
+	runner := schema.Resources["delivery:index:Runner"]
+	assert.JSONEq(t, `{"type":"string","replaceOnChanges":true}`, stripDescription(t, runner.Inputs["pool"]))
+	assert.Equal(t, []string{"pool"}, runner.Required)
+}
+
 func TestSchemaOfTheHTTPRule(t *testing.T) {
 	resp, err := newServer(t).GetSchema(p.GetSchemaRequest{})
 	require.NoError(t, err)

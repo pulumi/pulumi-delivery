@@ -68,7 +68,7 @@ type jobArgs struct {
 	// Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
 	PreRunCommands []string `pulumi:"preRunCommands"`
 	// Pool that runs the job.
-	Runtime *WorkflowsRuntime `pulumi:"runtime"`
+	Runner *Runner `pulumi:"runner"`
 	// Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 	// VCS source to check out.
@@ -92,7 +92,7 @@ type JobArgs struct {
 	// Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
 	PreRunCommands pulumi.StringArrayInput
 	// Pool that runs the job.
-	Runtime WorkflowsRuntimeInput
+	Runner RunnerInput
 	// Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal PipelineServicePrincipalPtrInput
 	// VCS source to check out.

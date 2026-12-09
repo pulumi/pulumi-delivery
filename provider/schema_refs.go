@@ -48,9 +48,9 @@ var referencePatches = []struct {
 	{[]string{"resources", "delivery:index:AzureDevOpsSource", "inputProperties", "trigger"}, sourceTrigger},
 	{[]string{"resources", "delivery:index:EntireSource", "inputProperties", "trigger"}, sourceTrigger},
 	{[]string{"resources", "delivery:index:OriginSource", "inputProperties", "trigger"}, sourceTrigger},
-	{[]string{"resources", typePipeline, "inputProperties", "runtime"}, func() map[string]any { return ref("delivery:index:WorkflowsRuntime") }},
-	{[]string{"resources", typeJob, "inputProperties", "runtime"}, func() map[string]any { return ref("delivery:index:WorkflowsRuntime") }},
-	{[]string{"types", "delivery:index:StacksEntry", "properties", "runtime"}, func() map[string]any { return ref("delivery:index:WorkflowsRuntime") }},
+	{[]string{"resources", typePipeline, "inputProperties", "runner"}, func() map[string]any { return ref("delivery:index:Runner") }},
+	{[]string{"resources", typeJob, "inputProperties", "runner"}, func() map[string]any { return ref("delivery:index:Runner") }},
+	{[]string{"types", "delivery:index:StacksEntry", "properties", "runner"}, func() map[string]any { return ref("delivery:index:Runner") }},
 	{[]string{"types", "delivery:index:Rule", "properties", "kind"}, ruleKind},
 }
 

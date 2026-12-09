@@ -41,7 +41,7 @@ func NewPipeline(ctx *pulumi.Context,
 
 type pipelineArgs struct {
 	// Pool that runs the pipeline program.
-	Runtime *WorkflowsRuntime `pulumi:"runtime"`
+	Runner *Runner `pulumi:"runner"`
 	// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 }
@@ -49,7 +49,7 @@ type pipelineArgs struct {
 // The set of arguments for constructing a Pipeline resource.
 type PipelineArgs struct {
 	// Pool that runs the pipeline program.
-	Runtime WorkflowsRuntimeInput
+	Runner RunnerInput
 	// Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.
 	ServicePrincipal PipelineServicePrincipalPtrInput
 }

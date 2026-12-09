@@ -533,7 +533,7 @@ func TestJobRunnerSettingsAreDeclared(t *testing.T) {
 	for k, v := range runnerSettings() {
 		request.Inputs = request.Inputs.Set(k, v)
 	}
-	request.Inputs = request.Inputs.Set("runtime", reference("delivery:index:WorkflowsRuntime", "pool"))
+	request.Inputs = request.Inputs.Set("runner", reference("delivery:index:Runner", "pool"))
 	_, err := newServer(t).Construct(request)
 	require.NoError(t, err)
 
@@ -541,7 +541,7 @@ func TestJobRunnerSettingsAreDeclared(t *testing.T) {
 	checkRunnerSettings(t, d, func(m resource.PropertyMap) resource.PropertyMap { return m })
 	decoded, err := stack.DeserializeProperties(d["inputs"].(map[string]any), config.NewErrorCrypter("no ciphertext"))
 	require.NoError(t, err)
-	assert.True(t, decoded["runtime"].IsResourceReference())
+	assert.True(t, decoded["runner"].IsResourceReference())
 }
 
 func TestStacksEntryRunnerSettingsAreDeclared(t *testing.T) {
@@ -607,27 +607,27 @@ func TestStacksEntryPlainRegistryPasswordIsDeclaredSecret(t *testing.T) {
 	})
 }
 
-func TestJobRuntimeMustBeAWorkflowsRuntimeReference(t *testing.T) {
+func TestJobRunnerMustBeARunnerReference(t *testing.T) {
 	newFakeService(t)
 	server := newServer(t)
-	for name, runtime := range map[string]property.Value{
+	for name, runner := range map[string]property.Value{
 		"plain string": property.New("pool"),
 		"wrong type":   reference("delivery:index:GitHubSource", "code"),
 	} {
 		t.Run(name, func(t *testing.T) {
 			request := jobRequest(true)
-			request.Inputs = request.Inputs.Set("runtime", runtime)
+			request.Inputs = request.Inputs.Set("runner", runner)
 			_, err := server.Construct(request)
-			require.ErrorContains(t, err, "runtime")
+			require.ErrorContains(t, err, "runner")
 		})
 	}
 }
 
-func TestPipelineRuntimeIsDeclared(t *testing.T) {
+func TestPipelineRunnerIsDeclared(t *testing.T) {
 	service := newFakeService(t)
 	request := pipelineRequest(false)
-	request.Inputs = request.Inputs.Set("runtime", property.New(property.ResourceReference{
-		URN: urnOf("delivery:index:WorkflowsRuntime", "pool"),
+	request.Inputs = request.Inputs.Set("runner", property.New(property.ResourceReference{
+		URN: urnOf("delivery:index:Runner", "pool"),
 		ID:  property.New("pool-1"),
 	}))
 	_, err := newServer(t).Construct(request)
@@ -635,38 +635,38 @@ func TestPipelineRuntimeIsDeclared(t *testing.T) {
 
 	decoded, err := stack.DeserializeProperties(service.declared()[0]["inputs"].(map[string]any), config.NewErrorCrypter("no ciphertext"))
 	require.NoError(t, err)
-	require.True(t, decoded["runtime"].IsResourceReference())
-	assert.Equal(t, "pool-1", decoded["runtime"].ResourceReferenceValue().ID.StringValue())
+	require.True(t, decoded["runner"].IsResourceReference())
+	assert.Equal(t, "pool-1", decoded["runner"].ResourceReferenceValue().ID.StringValue())
 }
 
-func TestPipelineRuntimeNullOrUnknownPasses(t *testing.T) {
+func TestPipelineRunnerNullOrUnknownPasses(t *testing.T) {
 	newFakeService(t)
 	server := newServer(t)
-	for name, runtime := range map[string]property.Value{
+	for name, runner := range map[string]property.Value{
 		"null":    property.New(property.Null),
 		"unknown": property.New(property.Computed),
 	} {
 		t.Run(name, func(t *testing.T) {
 			request := pipelineRequest(true)
-			request.Inputs = request.Inputs.Set("runtime", runtime)
+			request.Inputs = request.Inputs.Set("runner", runner)
 			_, err := server.Construct(request)
 			require.NoError(t, err)
 		})
 	}
 }
 
-func TestPipelineRuntimeMustBeAWorkflowsRuntimeReference(t *testing.T) {
+func TestPipelineRunnerMustBeARunnerReference(t *testing.T) {
 	newFakeService(t)
 	server := newServer(t)
-	for name, runtime := range map[string]property.Value{
+	for name, runner := range map[string]property.Value{
 		"plain string": property.New("pool"),
 		"wrong type":   reference("delivery:index:GitHubSource", "code"),
 	} {
 		t.Run(name, func(t *testing.T) {
 			request := pipelineRequest(true)
-			request.Inputs = request.Inputs.Set("runtime", runtime)
+			request.Inputs = request.Inputs.Set("runner", runner)
 			_, err := server.Construct(request)
-			require.ErrorContains(t, err, "runtime")
+			require.ErrorContains(t, err, "runner")
 		})
 	}
 }
@@ -727,7 +727,7 @@ func TestNullOptionalInputsAreOmitted(t *testing.T) {
 	newFakeService(t)
 	server := newServer(t)
 	null := property.New(property.Null)
-	for _, field := range []string{"runtime", "image", "environment", "timeout", "preRunCommands", "config"} {
+	for _, field := range []string{"runner", "image", "environment", "timeout", "preRunCommands", "config"} {
 		t.Run(field, func(t *testing.T) {
 			entries := map[string]property.Value{"a": stacksEntry("org/p/s", map[string]property.Value{field: null})}
 			_, err := server.Construct(stacksRequest("app", true, entries))

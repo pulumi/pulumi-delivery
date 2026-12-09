@@ -10,61 +10,61 @@ import * as utilities from "./utilities";
 /**
  * Selects the pool that runs the work of a member or the pipeline program.
  */
-export class WorkflowsRuntime extends pulumi.CustomResource {
+export class Runner extends pulumi.CustomResource {
     /**
-     * Get an existing WorkflowsRuntime resource's state with the given name, ID, and optional extra
+     * Get an existing Runner resource's state with the given name, ID, and optional extra
      * properties used to qualify the lookup.
      *
      * @param name The _unique_ name of the resulting resource.
      * @param id The _unique_ provider ID of the resource to lookup.
      * @param opts Optional settings to control the behavior of the CustomResource.
      */
-    public static get(name: string, id: pulumi.Input<pulumi.ID>, opts?: pulumi.CustomResourceOptions): WorkflowsRuntime {
-        return new WorkflowsRuntime(name, undefined as any, { ...opts, id: id });
+    public static get(name: string, id: pulumi.Input<pulumi.ID>, opts?: pulumi.CustomResourceOptions): Runner {
+        return new Runner(name, undefined as any, { ...opts, id: id });
     }
 
     /**
-     * Check whether an existing WorkflowsRuntime resource with the given ID exists.
+     * Check whether an existing Runner resource with the given ID exists.
      *
      * @param id The _unique_ provider ID of the resource to check.
      * @param opts Optional settings to control the behavior of the CustomResource.
      */
     public static exists(id: pulumi.Input<string>, opts?: pulumi.CustomResourceOptions): pulumi.Output<boolean> {
-        return pulumi.runtime.existsResource("delivery:index:WorkflowsRuntime", id, {}, { ...opts }, undefined);
+        return pulumi.runtime.existsResource("delivery:index:Runner", id, {}, { ...opts }, undefined);
     }
 
     /** @internal */
-    public static readonly __pulumiType = 'delivery:index:WorkflowsRuntime';
+    public static readonly __pulumiType = 'delivery:index:Runner';
 
     /**
-     * Returns true if the given object is an instance of WorkflowsRuntime.  This is designed to work even
+     * Returns true if the given object is an instance of Runner.  This is designed to work even
      * when multiple copies of the Pulumi SDK have been loaded into the same process.
      */
-    public static isInstance(obj: any): obj is WorkflowsRuntime {
+    public static isInstance(obj: any): obj is Runner {
         if (obj === undefined || obj === null) {
             return false;
         }
-        return obj['__pulumiType'] === WorkflowsRuntime.__pulumiType;
+        return obj['__pulumiType'] === Runner.__pulumiType;
     }
 
-    declare public /*out*/ readonly inputs: pulumi.Output<outputs.WorkflowsRuntimeArgs>;
+    declare public /*out*/ readonly inputs: pulumi.Output<outputs.RunnerArgs>;
     declare public /*out*/ readonly ref: pulumi.Output<string>;
 
     /**
-     * Create a WorkflowsRuntime resource with the given unique name, arguments, and options.
+     * Create a Runner resource with the given unique name, arguments, and options.
      *
      * @param name The _unique_ name of the resource.
      * @param args The arguments to use to populate this resource's properties.
      * @param opts A bag of options that control this resource's behavior.
      */
-    constructor(name: string, args: WorkflowsRuntimeArgs, opts?: pulumi.CustomResourceOptions) {
+    constructor(name: string, args: RunnerArgs, opts?: pulumi.CustomResourceOptions) {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
-            if (args?.agentPool === undefined && !opts.urn) {
-                throw new Error("Missing required property 'agentPool'");
+            if (args?.pool === undefined && !opts.urn) {
+                throw new Error("Missing required property 'pool'");
             }
-            resourceInputs["agentPool"] = args?.agentPool;
+            resourceInputs["pool"] = args?.pool;
             resourceInputs["inputs"] = undefined /*out*/;
             resourceInputs["ref"] = undefined /*out*/;
         } else {
@@ -72,18 +72,18 @@ export class WorkflowsRuntime extends pulumi.CustomResource {
             resourceInputs["ref"] = undefined /*out*/;
         }
         opts = pulumi.mergeOptions(utilities.resourceOptsDefaults(), opts);
-        const replaceOnChanges = { replaceOnChanges: ["inputs.agentPool"] };
+        const replaceOnChanges = { replaceOnChanges: ["inputs.pool"] };
         opts = pulumi.mergeOptions(opts, replaceOnChanges);
-        super(WorkflowsRuntime.__pulumiType, name, resourceInputs, opts);
+        super(Runner.__pulumiType, name, resourceInputs, opts);
     }
 }
 
 /**
- * The set of arguments for constructing a WorkflowsRuntime resource.
+ * The set of arguments for constructing a Runner resource.
  */
-export interface WorkflowsRuntimeArgs {
+export interface RunnerArgs {
     /**
-     * Pool identifier. The resource returns it unchanged as ref.
+     * Pool name. The resource returns it unchanged as ref.
      */
-    agentPool: pulumi.Input<string>;
+    pool: pulumi.Input<string>;
 }

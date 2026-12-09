@@ -95,6 +95,11 @@ export type Provider = import("./provider").Provider;
 export const Provider: typeof import("./provider").Provider = null as any;
 utilities.lazyLoad(exports, ["Provider"], () => require("./provider"));
 
+export { RunnerArgs } from "./runner";
+export type Runner = import("./runner").Runner;
+export const Runner: typeof import("./runner").Runner = null as any;
+utilities.lazyLoad(exports, ["Runner"], () => require("./runner"));
+
 export { StacksArgs } from "./stacks";
 export type Stacks = import("./stacks").Stacks;
 export const Stacks: typeof import("./stacks").Stacks = null as any;
@@ -104,11 +109,6 @@ export { StageArgs } from "./stage";
 export type Stage = import("./stage").Stage;
 export const Stage: typeof import("./stage").Stage = null as any;
 utilities.lazyLoad(exports, ["Stage"], () => require("./stage"));
-
-export { WorkflowsRuntimeArgs } from "./workflowsRuntime";
-export type WorkflowsRuntime = import("./workflowsRuntime").WorkflowsRuntime;
-export const WorkflowsRuntime: typeof import("./workflowsRuntime").WorkflowsRuntime = null as any;
-utilities.lazyLoad(exports, ["WorkflowsRuntime"], () => require("./workflowsRuntime"));
 
 
 // Export enums:
@@ -149,12 +149,12 @@ const _module = {
                 return new Pipeline(name, <any>undefined, { urn })
             case "delivery:index:PipelineSource":
                 return new PipelineSource(name, <any>undefined, { urn })
+            case "delivery:index:Runner":
+                return new Runner(name, <any>undefined, { urn })
             case "delivery:index:Stacks":
                 return new Stacks(name, <any>undefined, { urn })
             case "delivery:index:Stage":
                 return new Stage(name, <any>undefined, { urn })
-            case "delivery:index:WorkflowsRuntime":
-                return new WorkflowsRuntime(name, <any>undefined, { urn })
             default:
                 throw new Error(`unknown resource type ${type}`);
         }

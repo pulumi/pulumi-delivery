@@ -15,63 +15,63 @@ else:
 from . import _utilities
 from . import outputs
 
-__all__ = ['WorkflowsRuntimeArgs', 'WorkflowsRuntime']
+__all__ = ['RunnerArgs', 'Runner']
 
 @pulumi.input_type
-class WorkflowsRuntimeArgs:
+class RunnerArgs:
     def __init__(__self__, *,
-                 agent_pool: pulumi.Input[_builtins.str]):
+                 pool: pulumi.Input[_builtins.str]):
         """
-        The set of arguments for constructing a WorkflowsRuntime resource.
+        The set of arguments for constructing a Runner resource.
 
-        :param pulumi.Input[_builtins.str] agent_pool: Pool identifier. The resource returns it unchanged as ref.
+        :param pulumi.Input[_builtins.str] pool: Pool name. The resource returns it unchanged as ref.
         """
-        pulumi.set(__self__, "agent_pool", agent_pool)
+        pulumi.set(__self__, "pool", pool)
 
     @_builtins.property
-    @pulumi.getter(name="agentPool")
-    def agent_pool(self) -> pulumi.Input[_builtins.str]:
+    @pulumi.getter
+    def pool(self) -> pulumi.Input[_builtins.str]:
         """
-        Pool identifier. The resource returns it unchanged as ref.
+        Pool name. The resource returns it unchanged as ref.
         """
-        return pulumi.get(self, "agent_pool")
+        return pulumi.get(self, "pool")
 
-    @agent_pool.setter
-    def agent_pool(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "agent_pool", value)
+    @pool.setter
+    def pool(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "pool", value)
 
 
-@pulumi.type_token("delivery:index:WorkflowsRuntime")
-class WorkflowsRuntime(pulumi.CustomResource):
+@pulumi.type_token("delivery:index:Runner")
+class Runner(pulumi.CustomResource):
     @overload
     def __init__(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
-                 agent_pool: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         """
         Selects the pool that runs the work of a member or the pipeline program.
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[_builtins.str] agent_pool: Pool identifier. The resource returns it unchanged as ref.
+        :param pulumi.Input[_builtins.str] pool: Pool name. The resource returns it unchanged as ref.
         """
         ...
     @overload
     def __init__(__self__,
                  resource_name: str,
-                 args: WorkflowsRuntimeArgs,
+                 args: RunnerArgs,
                  opts: Optional[pulumi.ResourceOptions] = None):
         """
         Selects the pool that runs the work of a member or the pipeline program.
 
         :param str resource_name: The name of the resource.
-        :param WorkflowsRuntimeArgs args: The arguments to use to populate this resource's properties.
+        :param RunnerArgs args: The arguments to use to populate this resource's properties.
         :param pulumi.ResourceOptions opts: Options for the resource.
         """
         ...
     def __init__(__self__, resource_name: str, *args, **kwargs):
-        resource_args, opts = _utilities.get_resource_args_opts(WorkflowsRuntimeArgs, pulumi.ResourceOptions, *args, **kwargs)
+        resource_args, opts = _utilities.get_resource_args_opts(RunnerArgs, pulumi.ResourceOptions, *args, **kwargs)
         if resource_args is not None:
             __self__._internal_init(resource_name, opts, **resource_args.__dict__)
         else:
@@ -80,7 +80,7 @@ class WorkflowsRuntime(pulumi.CustomResource):
     def _internal_init(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
-                 agent_pool: pulumi.Input[Optional[_builtins.str]] = None,
+                 pool: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         opts = pulumi.ResourceOptions.merge(_utilities.get_resource_opts_defaults(), opts)
         if not isinstance(opts, pulumi.ResourceOptions):
@@ -88,17 +88,17 @@ class WorkflowsRuntime(pulumi.CustomResource):
         if opts.id is None:
             if __props__ is not None:
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
-            __props__ = WorkflowsRuntimeArgs.__new__(WorkflowsRuntimeArgs)
+            __props__ = RunnerArgs.__new__(RunnerArgs)
 
-            if agent_pool is None and not opts.urn:
-                raise TypeError("Missing required property 'agent_pool'")
-            __props__.__dict__["agent_pool"] = agent_pool
+            if pool is None and not opts.urn:
+                raise TypeError("Missing required property 'pool'")
+            __props__.__dict__["pool"] = pool
             __props__.__dict__["inputs"] = None
             __props__.__dict__["ref"] = None
-        replace_on_changes = pulumi.ResourceOptions(replace_on_changes=["inputs.agentPool"])
+        replace_on_changes = pulumi.ResourceOptions(replace_on_changes=["inputs.pool"])
         opts = pulumi.ResourceOptions.merge(opts, replace_on_changes)
-        super(WorkflowsRuntime, __self__).__init__(
-            'delivery:index:WorkflowsRuntime',
+        super(Runner, __self__).__init__(
+            'delivery:index:Runner',
             resource_name,
             __props__,
             opts)
@@ -106,9 +106,9 @@ class WorkflowsRuntime(pulumi.CustomResource):
     @staticmethod
     def get(resource_name: str,
             id: pulumi.Input[str],
-            opts: Optional[pulumi.ResourceOptions] = None) -> 'WorkflowsRuntime':
+            opts: Optional[pulumi.ResourceOptions] = None) -> 'Runner':
         """
-        Get an existing WorkflowsRuntime resource's state with the given name, id, and optional extra
+        Get an existing Runner resource's state with the given name, id, and optional extra
         properties used to qualify the lookup.
 
         :param str resource_name: The unique name of the resulting resource.
@@ -117,21 +117,21 @@ class WorkflowsRuntime(pulumi.CustomResource):
         """
         opts = pulumi.ResourceOptions.merge(opts, pulumi.ResourceOptions(id=id))
 
-        __props__ = WorkflowsRuntimeArgs.__new__(WorkflowsRuntimeArgs)
+        __props__ = RunnerArgs.__new__(RunnerArgs)
 
         __props__.__dict__["inputs"] = None
         __props__.__dict__["ref"] = None
-        return WorkflowsRuntime(resource_name, opts=opts, __props__=__props__)
+        return Runner(resource_name, opts=opts, __props__=__props__)
 
     @staticmethod
     def exists(id: pulumi.Input[str],
             opts: Optional[pulumi.ResourceOptions] = None) -> pulumi.Output[bool]:
         __props__: dict = {}
-        return pulumi.runtime.exists_resource(None, 'delivery:index:WorkflowsRuntime', id, __props__, opts or pulumi.ResourceOptions())
+        return pulumi.runtime.exists_resource(None, 'delivery:index:Runner', id, __props__, opts or pulumi.ResourceOptions())
 
     @_builtins.property
     @pulumi.getter
-    def inputs(self) -> pulumi.Output['outputs.WorkflowsRuntimeArgs']:
+    def inputs(self) -> pulumi.Output['outputs.RunnerArgs']:
         return pulumi.get(self, "inputs")
 
     @_builtins.property

@@ -4,13 +4,13 @@ package main
 
 import "github.com/pulumi/pulumi-go-provider/infer"
 
-func (r *WorkflowsRuntime) Annotate(a infer.Annotator) {
+func (r *Runner) Annotate(a infer.Annotator) {
 	a.Describe(r, "Selects the pool that runs the work of a member or the pipeline program.")
 }
 
-func (r *WorkflowsRuntimeArgs) Annotate(a infer.Annotator) {
+func (r *RunnerArgs) Annotate(a infer.Annotator) {
 	a.Describe(r, "Pool selection.")
-	a.Describe(&r.AgentPool, "Pool identifier. The resource returns it unchanged as ref.")
+	a.Describe(&r.Pool, "Pool name. The resource returns it unchanged as ref.")
 }
 
 func (r *Agent) Annotate(a infer.Annotator) {
@@ -217,7 +217,7 @@ export const release = pipeline.releaseNumber;
 func (r *PipelineArgs) Annotate(a infer.Annotator) {
 	a.Describe(r, "Pipeline settings.")
 	a.Describe(&r.ServicePrincipal, "Service principal that the pipeline runs as. Without it, Delivery generates one for the pipeline.")
-	a.Describe(&r.Runtime, "Pool that runs the pipeline program.")
+	a.Describe(&r.Runner, "Pool that runs the pipeline program.")
 }
 
 func (r *PipelineServicePrincipal) Annotate(a infer.Annotator) {
@@ -312,7 +312,7 @@ func (r *JobArgs) Annotate(a infer.Annotator) {
 	a.Describe(&r.Command, "Command to run with sh -c. To publish outputs, the command writes them to the file that DELIVERY_OUTPUTS names.")
 	a.Describe(&r.Environment, "Environment variables for the command. Secret values stay secret. The names PULUMI_ACCESS_TOKEN and PULUMI_BACKEND_URL, and all names that start with DELIVERY_, are reserved.")
 	a.Describe(&r.Timeout, "Maximum run time of the job, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.")
-	a.Describe(&r.Runtime, "Pool that runs the job.")
+	a.Describe(&r.Runner, "Pool that runs the job.")
 	a.Describe(&r.Image, imageDoc)
 	a.Describe(&r.PreRunCommands, preRunCommandsDoc)
 	a.Describe(&r.ServicePrincipal, "Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.")
@@ -355,7 +355,7 @@ func (r *StacksEntry) Annotate(a infer.Annotator) {
 	a.Describe(&r.Directory, "Directory of the stack project, relative to the repository root.")
 	a.Describe(&r.Config, "Config values that Delivery sets on the target stack before the update. Values are plain strings. Delivery rejects secret values. Keep secrets in the config file of the target stack or in an ESC environment.")
 	a.Describe(&r.Environment, "Environment variables for the update, for example cloud credentials. Secret values stay secret. The names PULUMI_ACCESS_TOKEN and PULUMI_BACKEND_URL, and all names that start with DELIVERY_, are reserved.")
-	a.Describe(&r.Runtime, "Pool that runs the update.")
+	a.Describe(&r.Runner, "Pool that runs the update.")
 	a.Describe(&r.Timeout, "Maximum run time of the update, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.")
 	a.Describe(&r.Image, imageDoc)
 	a.Describe(&r.PreRunCommands, preRunCommandsDoc)

@@ -5,7 +5,7 @@ package com.pulumi.delivery;
 
 import com.pulumi.core.Output;
 import com.pulumi.core.annotations.Import;
-import com.pulumi.delivery.WorkflowsRuntime;
+import com.pulumi.delivery.Runner;
 import com.pulumi.delivery.inputs.PipelineServicePrincipalArgs;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,15 +20,15 @@ public final class PipelineArgs extends com.pulumi.resources.ResourceArgs {
      * Pool that runs the pipeline program.
      * 
      */
-    @Import(name="runtime")
-    private @Nullable Output<WorkflowsRuntime> runtime;
+    @Import(name="runner")
+    private @Nullable Output<Runner> runner;
 
     /**
      * @return Pool that runs the pipeline program.
      * 
      */
-    public Optional<Output<WorkflowsRuntime>> runtime() {
-        return Optional.ofNullable(this.runtime);
+    public Optional<Output<Runner>> runner() {
+        return Optional.ofNullable(this.runner);
     }
 
     /**
@@ -49,7 +49,7 @@ public final class PipelineArgs extends com.pulumi.resources.ResourceArgs {
     private PipelineArgs() {}
 
     private PipelineArgs(PipelineArgs $) {
-        this.runtime = $.runtime;
+        this.runner = $.runner;
         this.servicePrincipal = $.servicePrincipal;
     }
 
@@ -72,24 +72,24 @@ public final class PipelineArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param runtime Pool that runs the pipeline program.
+         * @param runner Pool that runs the pipeline program.
          * 
          * @return builder
          * 
          */
-        public Builder runtime(@Nullable Output<WorkflowsRuntime> runtime) {
-            $.runtime = runtime;
+        public Builder runner(@Nullable Output<Runner> runner) {
+            $.runner = runner;
             return this;
         }
 
         /**
-         * @param runtime Pool that runs the pipeline program.
+         * @param runner Pool that runs the pipeline program.
          * 
          * @return builder
          * 
          */
-        public Builder runtime(WorkflowsRuntime runtime) {
-            return runtime(Output.of(runtime));
+        public Builder runner(Runner runner) {
+            return runner(Output.of(runner));
         }
 
         /**
