@@ -40,13 +40,13 @@
         "pipeline.ts",
         "pipelineSource.ts",
         "provider.ts",
+        "runner.ts",
         "stacks.ts",
         "stage.ts",
         "types/enums/index.ts",
         "types/index.ts",
         "types/input.ts",
         "types/output.ts",
-        "utilities.ts",
-        "workflowsRuntime.ts"
+        "utilities.ts"
     ]
 }

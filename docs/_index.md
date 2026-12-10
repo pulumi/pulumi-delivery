@@ -2208,7 +2208,7 @@ resource "delivery_job" "smoke" {
 
 {{< /chooser >}}
 
-A `Job` also accepts `runtime`, like a `Stacks` entry. On a `Pipeline`, `runtime` is the pool that runs the pipeline program.
+A `Job` also accepts `runner`, like a `Stacks` entry. On a `Pipeline`, `runner` is the pool that runs the pipeline program.
 
 ### Environment variables
 

@@ -1247,6 +1247,32 @@ func (o RuleArrayOutput) Index(i pulumi.IntInput) RuleOutput {
 	}).(RuleOutput)
 }
 
+// Pool selection.
+type RunnerArgsType struct {
+	// Pool name. The resource returns it unchanged as ref.
+	Pool string `pulumi:"pool"`
+}
+
+// Pool selection.
+type RunnerArgsTypeOutput struct{ *pulumi.OutputState }
+
+func (RunnerArgsTypeOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RunnerArgsType)(nil)).Elem()
+}
+
+func (o RunnerArgsTypeOutput) ToRunnerArgsTypeOutput() RunnerArgsTypeOutput {
+	return o
+}
+
+func (o RunnerArgsTypeOutput) ToRunnerArgsTypeOutputWithContext(ctx context.Context) RunnerArgsTypeOutput {
+	return o
+}
+
+// Pool name. The resource returns it unchanged as ref.
+func (o RunnerArgsTypeOutput) Pool() pulumi.StringOutput {
+	return o.ApplyT(func(v RunnerArgsType) string { return v.Pool }).(pulumi.StringOutput)
+}
+
 // Limits the pushes that start a run.
 type SourceTrigger struct {
 	// Glob patterns of changed files. A push starts a run only when it changes a file that matches one of them.
@@ -1400,7 +1426,7 @@ type StacksEntry struct {
 	// Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
 	PreRunCommands []string `pulumi:"preRunCommands"`
 	// Pool that runs the update.
-	Runtime *WorkflowsRuntime `pulumi:"runtime"`
+	Runner *Runner `pulumi:"runner"`
 	// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 	// VCS source to check out. The update uses the commit of the run for this source.
@@ -1435,7 +1461,7 @@ type StacksEntryArgs struct {
 	// Bash commands that run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over to the next step.
 	PreRunCommands pulumi.StringArrayInput `pulumi:"preRunCommands"`
 	// Pool that runs the update.
-	Runtime WorkflowsRuntimeInput `pulumi:"runtime"`
+	Runner RunnerInput `pulumi:"runner"`
 	// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal PipelineServicePrincipalPtrInput `pulumi:"servicePrincipal"`
 	// VCS source to check out. The update uses the commit of the run for this source.
@@ -1524,8 +1550,8 @@ func (o StacksEntryOutput) PreRunCommands() pulumi.StringArrayOutput {
 }
 
 // Pool that runs the update.
-func (o StacksEntryOutput) Runtime() WorkflowsRuntimeOutput {
-	return o.ApplyT(func(v StacksEntry) *WorkflowsRuntime { return v.Runtime }).(WorkflowsRuntimeOutput)
+func (o StacksEntryOutput) Runner() RunnerOutput {
+	return o.ApplyT(func(v StacksEntry) *Runner { return v.Runner }).(RunnerOutput)
 }
 
 // Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.
@@ -1568,32 +1594,6 @@ func (o StacksEntryMapOutput) MapIndex(k pulumi.StringInput) StacksEntryOutput {
 	}).(StacksEntryOutput)
 }
 
-// Pool selection.
-type WorkflowsRuntimeArgsType struct {
-	// Pool identifier. The resource returns it unchanged as ref.
-	AgentPool string `pulumi:"agentPool"`
-}
-
-// Pool selection.
-type WorkflowsRuntimeArgsTypeOutput struct{ *pulumi.OutputState }
-
-func (WorkflowsRuntimeArgsTypeOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*WorkflowsRuntimeArgsType)(nil)).Elem()
-}
-
-func (o WorkflowsRuntimeArgsTypeOutput) ToWorkflowsRuntimeArgsTypeOutput() WorkflowsRuntimeArgsTypeOutput {
-	return o
-}
-
-func (o WorkflowsRuntimeArgsTypeOutput) ToWorkflowsRuntimeArgsTypeOutputWithContext(ctx context.Context) WorkflowsRuntimeArgsTypeOutput {
-	return o
-}
-
-// Pool identifier. The resource returns it unchanged as ref.
-func (o WorkflowsRuntimeArgsTypeOutput) AgentPool() pulumi.StringOutput {
-	return o.ApplyT(func(v WorkflowsRuntimeArgsType) string { return v.AgentPool }).(pulumi.StringOutput)
-}
-
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*DecisionQuestionInput)(nil)).Elem(), DecisionQuestionArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*DecisionQuestionMapInput)(nil)).Elem(), DecisionQuestionMap{})
@@ -1625,9 +1625,9 @@ func init() {
 	pulumi.RegisterOutputType(RuleOutput{})
 	pulumi.RegisterOutputType(RulePtrOutput{})
 	pulumi.RegisterOutputType(RuleArrayOutput{})
+	pulumi.RegisterOutputType(RunnerArgsTypeOutput{})
 	pulumi.RegisterOutputType(SourceTriggerOutput{})
 	pulumi.RegisterOutputType(SourceTriggerPtrOutput{})
 	pulumi.RegisterOutputType(StacksEntryOutput{})
 	pulumi.RegisterOutputType(StacksEntryMapOutput{})
-	pulumi.RegisterOutputType(WorkflowsRuntimeArgsTypeOutput{})
 }

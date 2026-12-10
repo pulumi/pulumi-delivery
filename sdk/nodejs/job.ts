@@ -7,7 +7,7 @@ import * as outputs from "./types/output";
 import * as enums from "./types/enums";
 import * as utilities from "./utilities";
 
-import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, Stage, WorkflowsRuntime} from "./index";
+import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSource, OriginSource, Runner, Stage} from "./index";
 
 /**
  * Declares a command that a run executes in a stage. Delivery checks out the source at the commit of the run and runs the command in directory.
@@ -79,7 +79,7 @@ export class Job extends pulumi.ComponentResource {
             resourceInputs["environment"] = args?.environment;
             resourceInputs["image"] = args?.image;
             resourceInputs["preRunCommands"] = args?.preRunCommands;
-            resourceInputs["runtime"] = args?.runtime;
+            resourceInputs["runner"] = args?.runner;
             resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["source"] = args?.source;
             resourceInputs["stage"] = args?.stage;
@@ -120,7 +120,7 @@ export interface JobArgs {
     /**
      * Pool that runs the job.
      */
-    runtime?: pulumi.Input<WorkflowsRuntime | undefined>;
+    runner?: pulumi.Input<Runner | undefined>;
     /**
      * Service principal or team that the job runs as. Without it, the job runs as the identity of its stage, or of the pipeline.
      */

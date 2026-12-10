@@ -66,8 +66,8 @@ namespace Pulumi.Delivery.Inputs
         /// <summary>
         /// Pool that runs the update.
         /// </summary>
-        [Input("runtime")]
-        public Input<Pulumi.Delivery.WorkflowsRuntime>? Runtime { get; set; }
+        [Input("runner")]
+        public Input<Pulumi.Delivery.Runner>? Runner { get; set; }
 
         /// <summary>
         /// Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.

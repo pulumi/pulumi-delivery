@@ -25,9 +25,9 @@ from .origin_source import *
 from .pipeline import *
 from .pipeline_source import *
 from .provider import *
+from .runner import *
 from .stacks import *
 from .stage import *
-from .workflows_runtime import *
 from ._inputs import *
 from . import outputs
 
@@ -57,9 +57,9 @@ _utilities.register(
    "delivery:index:OriginSource": "OriginSource",
    "delivery:index:Pipeline": "Pipeline",
    "delivery:index:PipelineSource": "PipelineSource",
+   "delivery:index:Runner": "Runner",
    "delivery:index:Stacks": "Stacks",
-   "delivery:index:Stage": "Stage",
-   "delivery:index:WorkflowsRuntime": "WorkflowsRuntime"
+   "delivery:index:Stage": "Stage"
   }
  }
 ]

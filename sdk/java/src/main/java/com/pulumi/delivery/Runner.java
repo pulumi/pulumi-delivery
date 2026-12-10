@@ -8,7 +8,7 @@ import com.pulumi.core.annotations.Export;
 import com.pulumi.core.annotations.ResourceType;
 import com.pulumi.core.internal.Codegen;
 import com.pulumi.delivery.Utilities;
-import com.pulumi.delivery.outputs.WorkflowsRuntimeArgs;
+import com.pulumi.delivery.outputs.RunnerArgs;
 import java.lang.String;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -17,12 +17,12 @@ import javax.annotation.Nullable;
  * Selects the pool that runs the work of a member or the pipeline program.
  * 
  */
-@ResourceType(type="delivery:index:WorkflowsRuntime")
-public class WorkflowsRuntime extends com.pulumi.resources.CustomResource {
-    @Export(name="inputs", refs={WorkflowsRuntimeArgs.class}, tree="[0]")
-    private Output<WorkflowsRuntimeArgs> inputs;
+@ResourceType(type="delivery:index:Runner")
+public class Runner extends com.pulumi.resources.CustomResource {
+    @Export(name="inputs", refs={RunnerArgs.class}, tree="[0]")
+    private Output<RunnerArgs> inputs;
 
-    public Output<WorkflowsRuntimeArgs> inputs() {
+    public Output<RunnerArgs> inputs() {
         return this.inputs;
     }
     @Export(name="ref", refs={String.class}, tree="[0]")
@@ -36,15 +36,15 @@ public class WorkflowsRuntime extends com.pulumi.resources.CustomResource {
      *
      * @param name The _unique_ name of the resulting resource.
      */
-    public WorkflowsRuntime(java.lang.String name) {
-        this(name, com.pulumi.delivery.WorkflowsRuntimeArgs.Empty);
+    public Runner(java.lang.String name) {
+        this(name, com.pulumi.delivery.RunnerArgs.Empty);
     }
     /**
      *
      * @param name The _unique_ name of the resulting resource.
      * @param args The arguments to use to populate this resource's properties.
      */
-    public WorkflowsRuntime(java.lang.String name, com.pulumi.delivery.WorkflowsRuntimeArgs args) {
+    public Runner(java.lang.String name, com.pulumi.delivery.RunnerArgs args) {
         this(name, args, null);
     }
     /**
@@ -53,19 +53,19 @@ public class WorkflowsRuntime extends com.pulumi.resources.CustomResource {
      * @param args The arguments to use to populate this resource's properties.
      * @param options A bag of options that control this resource's behavior.
      */
-    public WorkflowsRuntime(java.lang.String name, com.pulumi.delivery.WorkflowsRuntimeArgs args, @Nullable com.pulumi.resources.CustomResourceOptions options) {
-        super("delivery:index:WorkflowsRuntime", name, makeArgs(args, options), makeResourceOptions(options, Codegen.empty()), false);
+    public Runner(java.lang.String name, com.pulumi.delivery.RunnerArgs args, @Nullable com.pulumi.resources.CustomResourceOptions options) {
+        super("delivery:index:Runner", name, makeArgs(args, options), makeResourceOptions(options, Codegen.empty()), false);
     }
 
-    private WorkflowsRuntime(java.lang.String name, Output<java.lang.String> id, @Nullable com.pulumi.resources.CustomResourceOptions options) {
-        super("delivery:index:WorkflowsRuntime", name, null, makeResourceOptions(options, id), false);
+    private Runner(java.lang.String name, Output<java.lang.String> id, @Nullable com.pulumi.resources.CustomResourceOptions options) {
+        super("delivery:index:Runner", name, null, makeResourceOptions(options, id), false);
     }
 
-    private static com.pulumi.delivery.WorkflowsRuntimeArgs makeArgs(com.pulumi.delivery.WorkflowsRuntimeArgs args, @Nullable com.pulumi.resources.CustomResourceOptions options) {
+    private static com.pulumi.delivery.RunnerArgs makeArgs(com.pulumi.delivery.RunnerArgs args, @Nullable com.pulumi.resources.CustomResourceOptions options) {
         if (options != null && options.getUrn().isPresent()) {
             return null;
         }
-        return args == null ? com.pulumi.delivery.WorkflowsRuntimeArgs.Empty : args;
+        return args == null ? com.pulumi.delivery.RunnerArgs.Empty : args;
     }
 
     private static com.pulumi.resources.CustomResourceOptions makeResourceOptions(@Nullable com.pulumi.resources.CustomResourceOptions options, @Nullable Output<java.lang.String> id) {
@@ -73,7 +73,7 @@ public class WorkflowsRuntime extends com.pulumi.resources.CustomResource {
             .version(Utilities.getVersion())
             .pluginDownloadURL("https://get.pulumi.com/releases/plugins/")
             .replaceOnChanges(List.of(
-                "inputs.agentPool"
+                "inputs.pool"
             ))
             .build();
         return com.pulumi.resources.CustomResourceOptions.merge(defaultOptions, options, id);
@@ -87,7 +87,7 @@ public class WorkflowsRuntime extends com.pulumi.resources.CustomResource {
      * @param id The _unique_ provider ID of the resource to lookup.
      * @param options Optional settings to control the behavior of the CustomResource.
      */
-    public static WorkflowsRuntime get(java.lang.String name, Output<java.lang.String> id, @Nullable com.pulumi.resources.CustomResourceOptions options) {
-        return new WorkflowsRuntime(name, id, options);
+    public static Runner get(java.lang.String name, Output<java.lang.String> id, @Nullable com.pulumi.resources.CustomResourceOptions options) {
+        return new Runner(name, id, options);
     }
 }

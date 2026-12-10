@@ -43,12 +43,12 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &Pipeline{}
 	case "delivery:index:PipelineSource":
 		r = &PipelineSource{}
+	case "delivery:index:Runner":
+		r = &Runner{}
 	case "delivery:index:Stacks":
 		r = &Stacks{}
 	case "delivery:index:Stage":
 		r = &Stage{}
-	case "delivery:index:WorkflowsRuntime":
-		r = &WorkflowsRuntime{}
 	default:
 		return nil, fmt.Errorf("unknown resource type: %s", typ)
 	}
