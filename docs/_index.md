@@ -2408,12 +2408,10 @@ The rules:
 
 - The pool must exist in the organization of the pipeline. Create it as described in [Set up customer-managed runners](https://www.pulumi.com/docs/administration/guides/customer-managed-runners/), or with the REST API: `POST /api/orgs/{org}/agent-pools` with `{"name": "<pool-name>"}` returns the pool and its token.
 - The pool needs an agent of v2.5.0 or later. Pulumi Delivery work reaches the agent as placed work, which earlier agents do not run. The agent's `enabled_workflow_types` setting does not apply to it.
-- Registration does not check the pool name. When the run reaches a member whose pool does not exist, the member fails with `The runner names the pool "<name>", and the organization has no workflow runner pool of that name.`
 - A member without `runner` runs on the organization's default runner pool. When the organization has no default pool, it runs on Pulumi's hosted runners.
-- When no agent of the pool is online, the member stays `queued`. It has no timeout and shows no message. It starts when an agent comes online, or you can cancel the run.
+- When no agent of the pool is online, the member stays `queued` until one comes online.
 - Each agent runs one Delivery job or stack update at a time, shared with Discovery scans and policy evaluations. Add agents to the pool to run more at once.
 - The default `image`, `public.ecr.aws/pulumi/pulumi:latest`, is about 3 GB. The first member on a new runner host waits while it is pulled. Set `image` to a smaller language image, such as `pulumi/pulumi-nodejs`, or pre-pull the image on the hosts.
-- A `Pipeline` also accepts `runner`, but Pulumi Delivery does not apply it yet. The pipeline program runs on the organization's default runner pool, or on Pulumi's hosted runners.
 
 ### Environment variables
 
