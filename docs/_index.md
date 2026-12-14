@@ -77,7 +77,7 @@ Delivery does not use Deployment settings and does not do an OIDC exchange of it
     - aws-login/dev-sandbox
   ```
 
-A member update runs with a short-lived token that has the default deployment role of the organization. That role must have permission to open the ESC environment. Otherwise the update fails with "you do not have permission to open environment '<org>/<project>/<env>'".
+A member update runs with a short-lived token of the identity that the pipeline runs as, see [Permissions](#permissions). That identity must have permission to open the ESC environment. Otherwise the update fails with "you do not have permission to open environment '<org>/<project>/<env>'".
 
 ## Concepts
 
@@ -2223,7 +2223,7 @@ Jobs and the `pulumi up` of a `Stacks` member see the identity of the run as env
 | `DELIVERY_PIPELINE` | The pipeline stack. |
 | `DELIVERY_STACK` | The target stack of a member update. |
 
-The names `PULUMI_ACCESS_TOKEN`, `PULUMI_BACKEND_URL` and all names that start with `DELIVERY_` are reserved. Do not set them. A member update and a job each get a short-lived Pulumi token in `PULUMI_ACCESS_TOKEN`. The token acts as the service principal or team that the member runs as, with the permissions of that identity and no others. A job can use it to call the Pulumi CLI or the Pulumi Cloud API, for example `pulumi env version tag`, when that identity has the access the command needs.
+The names `PULUMI_ACCESS_TOKEN`, `PULUMI_BACKEND_URL` and all names that start with `DELIVERY_` are reserved. Do not set them. A member update and a job each get a short-lived Pulumi token in `PULUMI_ACCESS_TOKEN`. The token acts as the identity that the member runs as, with at most the permissions of that identity. It cannot take the pipeline actions that [Permissions](#permissions) lists. A job can use it to call the Pulumi CLI or the Pulumi Cloud API, for example `pulumi env version tag`, when that identity has the access the command needs.
 
 The variables are not set in a manual `pulumi up`, so use a fallback, for example `process.env.DELIVERY_RUN ?? "manual"`. A tag or setting that uses them changes in every release.
 
@@ -2798,7 +2798,7 @@ The `api` stack runs as the `platform-prod` team, from its stage. The `billing` 
   | Pause or resume a stage | `pipeline:pause` |
 
   Stack Write and Stack Admin grant all eight, and an organization admin holds Stack Admin on every stack. Stack Read grants none. A custom role gets these permissions only when you add them to it.
-- Any token whose role grants the permission can take the action, including organization and team tokens. The token that a member update gets cannot cancel, retry, pause, resume, roll back, redeploy, force-promote or continue a gate.
+- Any token whose role grants the permission can take the action, including organization and team tokens. The token that a member update or a job gets cannot cancel, retry, pause, resume, roll back, redeploy, force-promote or continue a gate.
 - Changing the pipeline, including adding or removing a gate, needs `stack:write` on the pipeline stack or push access to the branch of the pipeline program. A gate is only as strong as those grants.
 - Approving needs a user token and read access to the pipeline stack. Organization and team tokens cannot approve. An approval that names approvers accepts those users and teams. An approval that names nobody accepts anyone with `pipeline:approve` on the pipeline stack.
 - Rejecting an approval, which closes its change request and fails the run, needs the same eligibility as approving it. Anyone else gets a 403 error, and the gate keeps waiting.
