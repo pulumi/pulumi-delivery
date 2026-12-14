@@ -2223,7 +2223,7 @@ Jobs and the `pulumi up` of a `Stacks` member see the identity of the run as env
 | `DELIVERY_PIPELINE` | The pipeline stack. |
 | `DELIVERY_STACK` | The target stack of a member update. |
 
-The names `PULUMI_ACCESS_TOKEN`, `PULUMI_BACKEND_URL` and all names that start with `DELIVERY_` are reserved. Do not set them. A member update gets a Pulumi token for its stack. A job gets no Pulumi token.
+The names `PULUMI_ACCESS_TOKEN`, `PULUMI_BACKEND_URL` and all names that start with `DELIVERY_` are reserved. Do not set them. A member update and a job each get a short-lived Pulumi token in `PULUMI_ACCESS_TOKEN`. The token acts as the service principal or team that the member runs as, with the permissions of that identity and no others. A job can use it to call the Pulumi CLI or the Pulumi Cloud API, for example `pulumi env version tag`, when that identity has the access the command needs.
 
 The variables are not set in a manual `pulumi up`, so use a fallback, for example `process.env.DELIVERY_RUN ?? "manual"`. A tag or setting that uses them changes in every release.
 
