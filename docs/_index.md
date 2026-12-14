@@ -2411,7 +2411,6 @@ The rules:
 - A member without `runner` runs on the organization's default runner pool. When the organization has no default pool, it runs on Pulumi's hosted runners.
 - When no agent of the pool is online, the member stays `queued` until one comes online.
 - Each agent runs one Delivery job or stack update at a time, shared with Discovery scans and policy evaluations. Add agents to the pool to run more at once.
-- The default `image`, `public.ecr.aws/pulumi/pulumi:latest`, is about 3 GB. The first member on a new runner host waits while it is pulled. Set `image` to a smaller language image, such as `pulumi/pulumi-nodejs`, or pre-pull the image on the hosts.
 
 ### Environment variables
 
