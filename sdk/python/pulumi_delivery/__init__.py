@@ -28,6 +28,7 @@ from .provider import *
 from .runner import *
 from .stacks import *
 from .stage import *
+from .terraform_workspace import *
 from ._inputs import *
 from . import outputs
 
@@ -59,7 +60,8 @@ _utilities.register(
    "delivery:index:PipelineSource": "PipelineSource",
    "delivery:index:Runner": "Runner",
    "delivery:index:Stacks": "Stacks",
-   "delivery:index:Stage": "Stage"
+   "delivery:index:Stage": "Stage",
+   "delivery:index:TerraformWorkspace": "TerraformWorkspace"
   }
  }
 ]

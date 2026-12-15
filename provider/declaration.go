@@ -134,12 +134,12 @@ func (d declaration) request(ctx context.Context, inputs property.Map) (cloudcli
 	}, nil
 }
 
-// timeoutsInSeconds replaces the timeout of a Job, of each entry of a Stacks resource, and the durations of the http
-// rules of a Stage, with the number of seconds that the service reads. Only the request changes: the component keeps
-// the duration the user wrote.
+// timeoutsInSeconds replaces the timeout of a Job or a TerraformWorkspace, of each entry of a Stacks resource, and the
+// durations of the http rules of a Stage, with the number of seconds that the service reads. Only the request changes:
+// the component keeps the duration the user wrote.
 func timeoutsInSeconds(typ string, inputs property.Map) property.Map {
 	switch typ {
-	case typeJob:
+	case typeJob, typeTerraformWorkspace:
 		return withSeconds(inputs, "timeout")
 	case typeStage:
 		when, ok := inputs.GetOk("when")

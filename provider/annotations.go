@@ -221,7 +221,7 @@ func (r *PipelineArgs) Annotate(a infer.Annotator) {
 }
 
 func (r *PipelineServicePrincipal) Annotate(a infer.Annotator) {
-	a.Describe(r, "Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.")
+	a.Describe(r, "Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.")
 	a.Describe(&r.UserID, "ID or login of a user-defined service principal. Cannot be set together with teamName.")
 	a.Describe(&r.TeamName, "Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.")
 }
@@ -360,6 +360,40 @@ func (r *StacksEntry) Annotate(a infer.Annotator) {
 	a.Describe(&r.Image, imageDoc)
 	a.Describe(&r.PreRunCommands, preRunCommandsDoc)
 	a.Describe(&r.ServicePrincipal, "Service principal or team that the update of the stack runs as. Without it, the update runs as the identity of its stage, or of the pipeline.")
+}
+
+func (r *TerraformWorkspace) Annotate(a infer.Annotator) {
+	a.Describe(r, `Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
+
+Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+
+A resource that is not a Delivery resource waits for the member when it uses an output of the member.
+
+## Example Usage
+
+`+"```"+`typescript
+import * as delivery from "@pulumi/delivery";
+
+new delivery.TerraformWorkspace("network", {
+    stage: prod,
+    stack: "tf-workspaces/network",
+    source: code,
+    directory: "network",
+    config: { environment: "prod" },
+});
+`+"```")
+	a.Describe(&r.Outputs, "Outputs of the workspace, by output name. They are unknown until the member runs. If one output is secret, the whole map is secret.")
+}
+
+func (r *TerraformWorkspaceArgs) Annotate(a infer.Annotator) {
+	a.Describe(r, "Terraform workspace member settings.")
+	a.Describe(&r.Stage, "Stage that the member runs in.")
+	a.Describe(&r.Stack, "Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.")
+	a.Describe(&r.Source, "VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.")
+	a.Describe(&r.Directory, "Directory that Terraform runs in, relative to the repository root.")
+	a.Describe(&r.Config, "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.")
+	a.Describe(&r.Timeout, "Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.")
+	a.Describe(&r.ServicePrincipal, "Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.")
 }
 
 func (r *MemberRun) Annotate(a infer.Annotator) {

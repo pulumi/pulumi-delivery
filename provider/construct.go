@@ -41,7 +41,7 @@ func clientFor(organization string, resourceURN urn.URN) (*cloudclient.Client, e
 func isDeliveryComponent(typ string) bool {
 	_, source := sourceKinds[typ]
 	return source || typ == typePipeline || typ == typeAgent || typ == typeStage || typ == typeJob || typ == typeStacks ||
-		typ == typeArtifact || typ == typePipelineSource
+		typ == typeTerraformWorkspace || typ == typeArtifact || typ == typePipelineSource
 }
 
 // withDeliveryConstruct wraps the Construct of the provider. For a Delivery component it
@@ -56,7 +56,7 @@ func withDeliveryConstruct(config *ProviderConfig, sess *session, inner func(con
 		if !isDeliveryComponent(typ) {
 			return inner(ctx, req)
 		}
-		if (typ == typeAgent || typ == typeJob || typ == typeStacks || typ == typeArtifact) &&
+		if (typ == typeAgent || typ == typeJob || typ == typeStacks || typ == typeTerraformWorkspace || typ == typeArtifact) &&
 			req.ResourceHooks != nil && len(req.ResourceHooks.OnError) > 0 {
 			return p.ConstructResponse{}, errors.New("Delivery resources do not support error hooks. Use a retry or a new run.")
 		}
@@ -88,7 +88,7 @@ func withDeliveryConstruct(config *ProviderConfig, sess *session, inner func(con
 				inputs = inputs.Set("programSource", property.New(config.Source.value()))
 			}
 			switch typ {
-			case typePipeline, typeStage, typeJob:
+			case typePipeline, typeStage, typeJob, typeTerraformWorkspace:
 				inputs = principalForService(inputs)
 			case typeStacks:
 				inputs = entryPrincipalsForService(inputs)
@@ -318,6 +318,10 @@ func qualifyStackNames(typ string, inputs property.Map, organization string) pro
 	case typePipelineSource:
 		if v, ok := inputs.GetOk("pipeline"); ok {
 			inputs = inputs.Set("pipeline", qualify(v))
+		}
+	case typeTerraformWorkspace:
+		if v, ok := inputs.GetOk("stack"); ok {
+			inputs = inputs.Set("stack", qualify(v))
 		}
 	case typeStacks:
 		if stacks := inputs.Get("stacks"); stacks.IsMap() {
@@ -552,6 +556,27 @@ func validateInputs(typ string, inputs property.Map) error {
 		return validateRuleValue(inputs.Get("when"), 1)
 	case typeStacks:
 		return validateStacks(inputs)
+	case typeTerraformWorkspace:
+		if err := requireRef(inputs, "stage", typeStage); err != nil {
+			return err
+		}
+		if err := requireRef(inputs, "source", sourceTypes...); err != nil {
+			return err
+		}
+		if stackName := stringInput(inputs, "stack"); stackName != "" {
+			if parts := strings.Split(stackName, "/"); len(parts) != 3 || slices.Contains(parts, "") {
+				return fmt.Errorf("stack must be project/stack, not %q", stackName)
+			}
+		} else if err := requiredUnlessUnknown(inputs, "", "stack"); err != nil {
+			return err
+		}
+		if err := requiredUnlessUnknown(inputs, stringInput(inputs, "directory"), "directory"); err != nil {
+			return err
+		}
+		if err := validateTimeout(inputs); err != nil {
+			return err
+		}
+		return validateServicePrincipal(inputs)
 	case typePipelineSource:
 		if pipeline := stringInput(inputs, "pipeline"); pipeline != "" {
 			if parts := strings.Split(pipeline, "/"); len(parts) != 3 || slices.Contains(parts, "") {

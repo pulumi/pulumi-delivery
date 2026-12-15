@@ -122,7 +122,7 @@ func sourceURNs(typ string, inputs property.Map) []urn.URN {
 		return nil
 	}
 	switch typ {
-	case typeJob:
+	case typeJob, typeTerraformWorkspace:
 		return reference(inputs)
 	case typeStacks:
 		var out []urn.URN

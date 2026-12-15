@@ -249,7 +249,7 @@ class ImageCredentialsArgs:
 
 class PipelineServicePrincipalArgsDict(TypedDict):
     """
-    Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+    Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
     """
     team_name: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -266,7 +266,7 @@ class PipelineServicePrincipalArgs:
                  team_name: pulumi.Input[Optional[_builtins.str]] = None,
                  user_id: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+        Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 
         :param pulumi.Input[_builtins.str] team_name: Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
         :param pulumi.Input[_builtins.str] user_id: ID or login of a user-defined service principal. Cannot be set together with teamName.

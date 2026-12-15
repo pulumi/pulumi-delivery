@@ -49,6 +49,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &Stacks{}
 	case "delivery:index:Stage":
 		r = &Stage{}
+	case "delivery:index:TerraformWorkspace":
+		r = &TerraformWorkspace{}
 	default:
 		return nil, fmt.Errorf("unknown resource type: %s", typ)
 	}

@@ -128,7 +128,7 @@
       ]
     },
     "delivery:index:PipelineServicePrincipal": {
-      "description": "Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.",
+      "description": "Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.",
       "properties": {
         "teamName": {
           "type": "string",
@@ -942,6 +942,80 @@
       },
       "requiredInputs": [
         "pipeline"
+      ],
+      "isComponent": true
+    },
+    "delivery:index:TerraformWorkspace": {
+      "description": "Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.\n\nDelivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.\n\nA resource that is not a Delivery resource waits for the member when it uses an output of the member.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nnew delivery.TerraformWorkspace(\"network\", {\n    stage: prod,\n    stack: \"tf-workspaces/network\",\n    source: code,\n    directory: \"network\",\n    config: { environment: \"prod\" },\n});\n```",
+      "properties": {
+        "outputs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "pulumi.json#/Any"
+          },
+          "description": "Outputs of the workspace, by output name. They are unknown until the member runs. If one output is secret, the whole map is secret."
+        }
+      },
+      "required": [
+        "outputs"
+      ],
+      "inputProperties": {
+        "config": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace."
+        },
+        "directory": {
+          "type": "string",
+          "description": "Directory that Terraform runs in, relative to the repository root."
+        },
+        "servicePrincipal": {
+          "$ref": "#/types/delivery:index:PipelineServicePrincipal",
+          "description": "Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline."
+        },
+        "source": {
+          "oneOf": [
+            {
+              "$ref": "#/resources/delivery:index:GitHubSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:GitLabSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:BitbucketSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:AzureDevOpsSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:EntireSource"
+            },
+            {
+              "$ref": "#/resources/delivery:index:OriginSource"
+            }
+          ],
+          "description": "VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace."
+        },
+        "stack": {
+          "type": "string",
+          "description": "Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run."
+        },
+        "stage": {
+          "$ref": "#/resources/delivery:index:Stage",
+          "description": "Stage that the member runs in."
+        },
+        "timeout": {
+          "type": "string",
+          "description": "Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h."
+        }
+      },
+      "requiredInputs": [
+        "stage",
+        "stack",
+        "source",
+        "directory"
       ],
       "isComponent": true
     }

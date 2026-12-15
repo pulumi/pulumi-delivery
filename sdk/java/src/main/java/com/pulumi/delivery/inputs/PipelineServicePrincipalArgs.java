@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 
 
 /**
- * Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+ * Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
  * 
  */
 public final class PipelineServicePrincipalArgs extends com.pulumi.resources.ResourceArgs {

@@ -440,7 +440,7 @@ func (o ImageCredentialsPtrOutput) Username() pulumi.StringPtrOutput {
 	}).(pulumi.StringPtrOutput)
 }
 
-// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+// Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipal struct {
 	// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 	TeamName *string `pulumi:"teamName"`
@@ -459,7 +459,7 @@ type PipelineServicePrincipalInput interface {
 	ToPipelineServicePrincipalOutputWithContext(context.Context) PipelineServicePrincipalOutput
 }
 
-// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+// Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipalArgs struct {
 	// Name of a team. The work runs as the team, with the roles of the team. Cannot be set together with userId.
 	TeamName pulumi.StringPtrInput `pulumi:"teamName"`
@@ -520,7 +520,7 @@ func (i *pipelineServicePrincipalPtrType) ToPipelineServicePrincipalPtrOutputWit
 	return pulumi.ToOutputWithContext(ctx, i).(PipelineServicePrincipalPtrOutput)
 }
 
-// Service principal or team that a pipeline, a stage, a job or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
+// Service principal or team that a pipeline, a stage, a job, a Terraform workspace member or an entry of a Stacks resource runs as. pulumi delivery register adds it to the identities of the pipeline, after checking that the person who runs it holds every permission it holds. A push or a run can only use an identity that is already on that list.
 type PipelineServicePrincipalOutput struct{ *pulumi.OutputState }
 
 func (PipelineServicePrincipalOutput) ElementType() reflect.Type {
