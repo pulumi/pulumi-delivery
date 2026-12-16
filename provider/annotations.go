@@ -27,7 +27,7 @@ func (r *AgentArgs) Annotate(a infer.Annotator) {
 
 func (r *Rule) Annotate(a infer.Annotator) {
 	a.Describe(r, "Rule that a release must pass to enter a stage. A rule can contain other rules, up to three levels deep.")
-	a.Describe(&r.Kind, "Kind of the rule. Valid values are approval, decision, http, manual, all, and any.")
+	a.Describe(&r.Kind, "Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.")
 	a.Describe(&r.Name, "Rule name. Omit it to let Delivery assign one.")
 	a.Describe(&r.Approvers, "Pulumi usernames or team names in the organization. If the list is empty, anyone with the pipeline:approve permission on the pipeline stack can approve.")
 	a.Describe(&r.Count, "Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.")
@@ -39,6 +39,7 @@ func (r *Rule) Annotate(a infer.Annotator) {
 	a.Describe(&r.Interval, "Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.")
 	a.Describe(&r.RequestTimeout, "Time allowed for each HTTP request, as a Go duration, such as 10s. Use a whole number of seconds from 1 to 20, and at most the interval. The default is 10s.")
 	a.Describe(&r.Timeout, "How long the gate may wait in total, counted from when the gate opens for a run, as a Go duration, such as 24h. Use a whole number of seconds from 1m to 168h (7 days), and at least the interval. The default is 24h. When the time passes without a check passing, the run fails.")
+	a.Describe(&r.Cron, "Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.")
 	a.Describe(&r.Rules, "Child rules for all and any rules. At least one is required.")
 	a.Describe(&r.Description, "Text for the person who continues a manual gate, for example what to check first.")
 	a.Describe(&r.Questions, "Named judgments and their deterministic risk thresholds for a decision rule.")
@@ -154,6 +155,29 @@ func (r *ManualArgs) Annotate(a infer.Annotator) {
 	a.Describe(r, "Manual rule settings.")
 	a.Describe(&r.Name, "Rule name. If you omit it, Delivery uses manual. Names must be unique within a gate.")
 	a.Describe(&r.Description, "Text for the person who continues the gate, for example what to check first.")
+}
+
+func (r *Schedule) Annotate(a infer.Annotator) {
+	a.Describe(r, `Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+
+## Example Usage
+
+`+"```"+`typescript
+import * as delivery from "@pulumi/delivery";
+
+const prod = new delivery.Stage("prod", {
+    pipeline,
+    from: [staging],
+    when: delivery.schedule({ cron: "0 15 * * 1-5", name: "weekday-afternoon" }),
+});
+`+"```")
+}
+
+func (r *ScheduleArgs) Annotate(a infer.Annotator) {
+	a.Describe(r, "Schedule rule settings.")
+	a.Describe(&r.Name, "Rule name. If you omit it, Delivery uses schedule. Names must be unique within a gate.")
+	a.Describe(&r.Description, "Text that describes the schedule, for example why releases wait for it.")
+	a.Describe(&r.Cron, "A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.")
 }
 
 func (r *AllOf) Annotate(a infer.Annotator) {

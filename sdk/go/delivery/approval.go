@@ -44,13 +44,15 @@ type ApprovalResult struct {
 	Context map[string]interface{} `pulumi:"context"`
 	// Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
 	Count *int `pulumi:"count"`
+	// Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+	Cron *string `pulumi:"cron"`
 	// Text for the person who continues a manual gate, for example what to check first.
 	Description *string `pulumi:"description"`
 	// HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
 	Headers map[string]string `pulumi:"headers"`
 	// Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
 	Interval *string `pulumi:"interval"`
-	// Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+	// Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
 	Kind string `pulumi:"kind"`
 	// HTTP request method. Valid values are GET, POST, PUT, PATCH, and HEAD. The default is GET.
 	Method *HTTPMethod `pulumi:"method"`
@@ -124,6 +126,11 @@ func (o ApprovalResultOutput) Count() pulumi.IntPtrOutput {
 	return o.ApplyT(func(v ApprovalResult) *int { return v.Count }).(pulumi.IntPtrOutput)
 }
 
+// Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+func (o ApprovalResultOutput) Cron() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v ApprovalResult) *string { return v.Cron }).(pulumi.StringPtrOutput)
+}
+
 // Text for the person who continues a manual gate, for example what to check first.
 func (o ApprovalResultOutput) Description() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ApprovalResult) *string { return v.Description }).(pulumi.StringPtrOutput)
@@ -139,7 +146,7 @@ func (o ApprovalResultOutput) Interval() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v ApprovalResult) *string { return v.Interval }).(pulumi.StringPtrOutput)
 }
 
-// Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+// Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
 func (o ApprovalResultOutput) Kind() pulumi.StringOutput {
 	return o.ApplyT(func(v ApprovalResult) string { return v.Kind }).(pulumi.StringOutput)
 }

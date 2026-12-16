@@ -41,6 +41,7 @@
         "pipelineSource.ts",
         "provider.ts",
         "runner.ts",
+        "schedule.ts",
         "stacks.ts",
         "stage.ts",
         "terraformWorkspace.ts",

@@ -76,6 +76,7 @@ func newProvider() (p.Provider, error) {
 			infer.Function(Decision{}),
 			infer.Function(HTTP{}),
 			infer.Function(Manual{}),
+			infer.Function(Schedule{}),
 			infer.Function(AllOf{}),
 			infer.Function(AnyOf{}),
 		).

@@ -52,6 +52,12 @@ namespace Pulumi.Delivery.Inputs
         public Input<int>? Count { get; set; }
 
         /// <summary>
+        /// Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        /// </summary>
+        [Input("cron")]
+        public Input<string>? Cron { get; set; }
+
+        /// <summary>
         /// Text for the person who continues a manual gate, for example what to check first.
         /// </summary>
         [Input("description")]
@@ -76,7 +82,7 @@ namespace Pulumi.Delivery.Inputs
         public Input<string>? Interval { get; set; }
 
         /// <summary>
-        /// Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        /// Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         /// </summary>
         [Input("kind", required: true)]
         public InputUnion<string, Pulumi.Delivery.RuleKind> Kind { get; set; } = null!;

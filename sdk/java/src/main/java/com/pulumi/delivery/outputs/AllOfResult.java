@@ -40,6 +40,11 @@ public final class AllOfResult {
      */
     private @Nullable Integer count;
     /**
+     * @return Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * 
+     */
+    private @Nullable String cron;
+    /**
      * @return Text for the person who continues a manual gate, for example what to check first.
      * 
      */
@@ -55,7 +60,7 @@ public final class AllOfResult {
      */
     private @Nullable String interval;
     /**
-     * @return Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * @return Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      * 
      */
     private String kind;
@@ -130,6 +135,13 @@ public final class AllOfResult {
         return Optional.ofNullable(this.count);
     }
     /**
+     * @return Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * 
+     */
+    public Optional<String> cron() {
+        return Optional.ofNullable(this.cron);
+    }
+    /**
      * @return Text for the person who continues a manual gate, for example what to check first.
      * 
      */
@@ -151,7 +163,7 @@ public final class AllOfResult {
         return Optional.ofNullable(this.interval);
     }
     /**
-     * @return Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * @return Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      * 
      */
     public String kind() {
@@ -227,6 +239,7 @@ public final class AllOfResult {
         private @Nullable String body;
         private @Nullable Map<String,Object> context;
         private @Nullable Integer count;
+        private @Nullable String cron;
         private @Nullable String description;
         private @Nullable Map<String,String> headers;
         private @Nullable String interval;
@@ -246,6 +259,7 @@ public final class AllOfResult {
     	      this.body = defaults.body;
     	      this.context = defaults.context;
     	      this.count = defaults.count;
+    	      this.cron = defaults.cron;
     	      this.description = defaults.description;
     	      this.headers = defaults.headers;
     	      this.interval = defaults.interval;
@@ -285,6 +299,12 @@ public final class AllOfResult {
         public Builder count(@Nullable Integer count) {
 
             this.count = count;
+            return this;
+        }
+        @CustomType.Setter
+        public Builder cron(@Nullable String cron) {
+
+            this.cron = cron;
             return this;
         }
         @CustomType.Setter
@@ -370,6 +390,7 @@ public final class AllOfResult {
             _resultValue.body = body;
             _resultValue.context = context;
             _resultValue.count = count;
+            _resultValue.cron = cron;
             _resultValue.description = description;
             _resultValue.headers = headers;
             _resultValue.interval = interval;

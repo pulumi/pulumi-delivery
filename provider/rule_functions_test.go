@@ -374,3 +374,29 @@ func TestHTTPMethodSkipsUnknown(t *testing.T) {
 	}))
 	assert.NoError(t, validateRuleValue(raw, 1))
 }
+
+func TestScheduleValidatesCron(t *testing.T) {
+	for _, cron := range []string{"0 15 * * 1-5", "0 20 * * 1-4", "*/15 9-17 * * *", "@daily", "@every 1h", "TZ=Europe/Berlin 0 15 * * *", "CRON_TZ=UTC 0 15 * * 1"} {
+		resp, err := Schedule{}.Invoke(context.Background(), infer.FunctionRequest[ScheduleArgs]{Input: ScheduleArgs{Cron: cron}})
+		require.NoError(t, err, cron)
+		assert.Equal(t, Rule{Kind: "schedule", Cron: cron}, resp.Output)
+	}
+	for _, cron := range []string{"", "0 15 * *", "0 0 15 * * 1", "TZ=UTC 0 15 * *", "TZ=UTC"} {
+		_, err := Schedule{}.Invoke(context.Background(), infer.FunctionRequest[ScheduleArgs]{Input: ScheduleArgs{Cron: cron}})
+		assert.Error(t, err, cron)
+	}
+}
+
+func TestScheduleRuleValue(t *testing.T) {
+	rule := func(cron property.Value) property.Value {
+		return property.New(property.NewMap(map[string]property.Value{
+			"kind": property.New("schedule"),
+			"cron": cron,
+		}))
+	}
+	require.NoError(t, validateRuleValue(rule(property.New("0 15 * * 1-5")), 1))
+	require.NoError(t, validateRuleValue(rule(property.New(property.Computed)), 1))
+	require.NoError(t, validateRuleValue(rule(property.New("@daily")), 1))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * *")), 1))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * * 1-5").WithSecret(true)), 1))
+}

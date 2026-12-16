@@ -380,7 +380,7 @@ class RuleDict(TypedDict):
     """
     kind: Union[_builtins.str, 'RuleKind']
     """
-    Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+    Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
     """
     approvers: NotRequired[Sequence[_builtins.str]]
     """
@@ -397,6 +397,10 @@ class RuleDict(TypedDict):
     count: NotRequired[_builtins.int]
     """
     Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
+    """
+    cron: NotRequired[_builtins.str]
+    """
+    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
     """
     description: NotRequired[_builtins.str]
     """
@@ -451,6 +455,7 @@ class Rule:
                  body: Optional[_builtins.str] = None,
                  context: Optional[Mapping[str, Any]] = None,
                  count: Optional[_builtins.int] = None,
+                 cron: Optional[_builtins.str] = None,
                  description: Optional[_builtins.str] = None,
                  headers: Optional[Mapping[str, _builtins.str]] = None,
                  interval: Optional[_builtins.str] = None,
@@ -465,11 +470,12 @@ class Rule:
         """
         Rule that a release must pass to enter a stage. A rule can contain other rules, up to three levels deep.
 
-        :param Union[_builtins.str, 'RuleKind'] kind: Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        :param Union[_builtins.str, 'RuleKind'] kind: Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         :param Sequence[_builtins.str] approvers: Pulumi usernames or team names in the organization. If the list is empty, anyone with the pipeline:approve permission on the pipeline stack can approve.
         :param _builtins.str body: HTTP request body, at most 16 KiB. A secret value stays secret.
         :param Mapping[str, Any] context: Optional JSON-like context for a decision rule. Delivery rejects secret values and limits its encoded size to 16 KiB. Do not use it for credentials or other secrets.
         :param _builtins.int count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
+        :param _builtins.str cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
         :param _builtins.str description: Text for the person who continues a manual gate, for example what to check first.
         :param Mapping[str, _builtins.str] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
         :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
@@ -491,6 +497,8 @@ class Rule:
             pulumi.set(__self__, "context", context)
         if count is not None:
             pulumi.set(__self__, "count", count)
+        if cron is not None:
+            pulumi.set(__self__, "cron", cron)
         if description is not None:
             pulumi.set(__self__, "description", description)
         if headers is not None:
@@ -518,7 +526,7 @@ class Rule:
     @pulumi.getter
     def kind(self) -> Union[_builtins.str, 'RuleKind']:
         """
-        Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         """
         return pulumi.get(self, "kind")
 
@@ -573,6 +581,18 @@ class Rule:
     @count.setter
     def count(self, value: Optional[_builtins.int]):
         pulumi.set(self, "count", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def cron(self) -> Optional[_builtins.str]:
+        """
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        """
+        return pulumi.get(self, "cron")
+
+    @cron.setter
+    def cron(self, value: Optional[_builtins.str]):
+        pulumi.set(self, "cron", value)
 
     @_builtins.property
     @pulumi.getter
@@ -713,7 +733,7 @@ class RuleArgsDict(TypedDict):
     """
     kind: pulumi.Input[Union[_builtins.str, 'RuleKind']]
     """
-    Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+    Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
     """
     approvers: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]]]
     """
@@ -730,6 +750,10 @@ class RuleArgsDict(TypedDict):
     count: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
+    """
+    cron: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
     """
     description: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -784,6 +808,7 @@ class RuleArgs:
                  body: pulumi.Input[Optional[_builtins.str]] = None,
                  context: pulumi.Input[Optional[Mapping[str, Any]]] = None,
                  count: pulumi.Input[Optional[_builtins.int]] = None,
+                 cron: pulumi.Input[Optional[_builtins.str]] = None,
                  description: pulumi.Input[Optional[_builtins.str]] = None,
                  headers: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
                  interval: pulumi.Input[Optional[_builtins.str]] = None,
@@ -798,11 +823,12 @@ class RuleArgs:
         """
         Rule that a release must pass to enter a stage. A rule can contain other rules, up to three levels deep.
 
-        :param pulumi.Input[Union[_builtins.str, 'RuleKind']] kind: Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        :param pulumi.Input[Union[_builtins.str, 'RuleKind']] kind: Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] approvers: Pulumi usernames or team names in the organization. If the list is empty, anyone with the pipeline:approve permission on the pipeline stack can approve.
         :param pulumi.Input[_builtins.str] body: HTTP request body, at most 16 KiB. A secret value stays secret.
         :param pulumi.Input[Mapping[str, Any]] context: Optional JSON-like context for a decision rule. Delivery rejects secret values and limits its encoded size to 16 KiB. Do not use it for credentials or other secrets.
         :param pulumi.Input[_builtins.int] count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
+        :param pulumi.Input[_builtins.str] cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
         :param pulumi.Input[_builtins.str] description: Text for the person who continues a manual gate, for example what to check first.
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
         :param pulumi.Input[_builtins.str] interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
@@ -824,6 +850,8 @@ class RuleArgs:
             pulumi.set(__self__, "context", context)
         if count is not None:
             pulumi.set(__self__, "count", count)
+        if cron is not None:
+            pulumi.set(__self__, "cron", cron)
         if description is not None:
             pulumi.set(__self__, "description", description)
         if headers is not None:
@@ -851,7 +879,7 @@ class RuleArgs:
     @pulumi.getter
     def kind(self) -> pulumi.Input[Union[_builtins.str, 'RuleKind']]:
         """
-        Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         """
         return pulumi.get(self, "kind")
 
@@ -906,6 +934,18 @@ class RuleArgs:
     @count.setter
     def count(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "count", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def cron(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        """
+        return pulumi.get(self, "cron")
+
+    @cron.setter
+    def cron(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "cron", value)
 
     @_builtins.property
     @pulumi.getter

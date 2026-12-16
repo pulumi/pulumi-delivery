@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/pulumi/pulumi-go-provider/infer"
@@ -52,6 +53,7 @@ type Rule struct {
 	Interval          string            `pulumi:"interval,optional"`
 	RequestTimeout    string            `pulumi:"requestTimeout,optional"`
 	Timeout           string            `pulumi:"timeout,optional"`
+	Cron              string            `pulumi:"cron,optional"`
 	Rules             []Rule            `pulumi:"rules,optional"`
 	// Description tells the person who continues a manual gate what to check.
 	Description string                      `pulumi:"description,optional"`
@@ -170,6 +172,13 @@ func validateRuleValue(value property.Value, depth int) error {
 			return err
 		}
 	case "manual":
+	case "schedule":
+		if v, known := text("cron"); known {
+			if rule.Get("cron").Secret() {
+				return fmt.Errorf("rule.cron must not be a secret")
+			}
+			return validateCron(v)
+		}
 	case "decision":
 		return validateDecisionValue(rule)
 	case "all", "any":
@@ -228,6 +237,8 @@ func validateRule(r Rule, d int) error {
 		return validateWait(r.Interval, r.RequestTimeout, r.Timeout)
 	case "manual":
 		return nil
+	case "schedule":
+		return validateCron(r.Cron)
 	case "decision":
 		return validateDecision(r)
 	case "all", "any":
@@ -243,6 +254,28 @@ func validateRule(r Rule, d int) error {
 	default:
 		return fmt.Errorf("unsupported rule kind %q", r.Kind)
 	}
+}
+
+// validateCron checks the shape of a schedule rule's cron expression: a descriptor such as @daily, or five fields after
+// an optional TZ= or CRON_TZ= prefix. Pulumi Cloud parses the expression.
+func validateCron(cron string) error {
+	if err := required("rule.cron", cron); err != nil {
+		return err
+	}
+	fields := strings.Fields(cron)
+	if len(fields) > 0 && strings.HasPrefix(fields[0], "@") {
+		return nil
+	}
+	if len(fields) > 0 && (strings.HasPrefix(fields[0], "TZ=") || strings.HasPrefix(fields[0], "CRON_TZ=")) {
+		fields = fields[1:]
+	}
+	if len(fields) != 5 {
+		return fmt.Errorf(
+			"rule.cron must be a standard cron expression in UTC: five fields (minute hour day-of-month month day-of-week) or a descriptor such as @daily, got %d fields",
+			len(fields),
+		)
+	}
+	return nil
 }
 
 func validateDecision(r Rule) error {
@@ -395,6 +428,22 @@ type Manual struct{}
 type ManualArgs struct {
 	Name        string `pulumi:"name,optional"`
 	Description string `pulumi:"description,optional"`
+}
+
+type Schedule struct{}
+type ScheduleArgs struct {
+	Name        string `pulumi:"name,optional"`
+	Description string `pulumi:"description,optional"`
+	Cron        string `pulumi:"cron"`
+}
+
+func (Schedule) Invoke(ctx context.Context, req infer.FunctionRequest[ScheduleArgs]) (infer.FunctionResponse[Rule], error) {
+	a := req.Input
+	rule := Rule{Kind: "schedule", Name: a.Name, Description: a.Description, Cron: a.Cron}
+	if err := validateRule(rule, 1); err != nil {
+		return infer.FunctionResponse[Rule]{}, err
+	}
+	return infer.FunctionResponse[Rule]{Output: rule}, nil
 }
 
 type Decision struct{}
