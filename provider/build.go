@@ -28,6 +28,8 @@ func buildComponent(ctx *pulumi.Context, typ, name string, inputs comProvider.Co
 		return buildJob(ctx, name, inputs, opts, d, organization, extras)
 	case typeStacks:
 		return buildStacks(ctx, name, inputs, opts, d, organization, extras)
+	case typeTerraformWorkspace:
+		return buildTerraformWorkspace(ctx, name, inputs, opts, d, organization, extras)
 	case typeArtifact:
 		return buildArtifact(ctx, name, inputs, opts, d, organization, extras)
 	case typePipelineSource:
@@ -129,6 +131,39 @@ func buildJob(ctx *pulumi.Context, name string, inputs comProvider.ConstructInpu
 		return nil, err
 	}
 	return comProvider.NewConstructResult(job)
+}
+
+// buildTerraformWorkspace registers the child of a TerraformWorkspace. The outputs of the member are the
+// outputs of the child: when the service marks one secret, the whole map is secret, as for a Job.
+func buildTerraformWorkspace(ctx *pulumi.Context, name string, inputs comProvider.ConstructInputs,
+	opts pulumi.ResourceOption, d declaration, organization string, extras *memberExtras,
+) (*comProvider.ConstructResult, error) {
+	workspace := &TerraformWorkspace{}
+	inputMap, err := inputs.Map()
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.RegisterComponentResourceV2(typeTerraformWorkspace, name, inputMap, workspace, opts); err != nil {
+		return nil, err
+	}
+	child := &memberRunResource{}
+	if err := ctx.RegisterResource(typeMemberRun, name, extras.apply(pulumi.Map{
+		"organization": pulumi.String(organization),
+		"member":       pulumi.String(d.urn),
+		"declaration":  d.forChild(inputMap),
+	}), child, pulumi.Parent(workspace)); err != nil {
+		return nil, err
+	}
+	extras.watch(child, d.urn, "")
+	workspace.Outputs = child.Outputs
+	workspace.ChildUrn = child.URN().ApplyT(func(u pulumi.URN) string { return string(u) }).(pulumi.StringOutput)
+	if err := ctx.RegisterResourceOutputs(workspace, pulumi.Map{
+		"outputs":  workspace.Outputs,
+		"childUrn": workspace.ChildUrn,
+	}); err != nil {
+		return nil, err
+	}
+	return comProvider.NewConstructResult(workspace)
 }
 
 // buildArtifact registers the child of an Artifact. The value output reads the child through Unsecret,

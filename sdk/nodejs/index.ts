@@ -110,6 +110,11 @@ export type Stage = import("./stage").Stage;
 export const Stage: typeof import("./stage").Stage = null as any;
 utilities.lazyLoad(exports, ["Stage"], () => require("./stage"));
 
+export { TerraformWorkspaceArgs } from "./terraformWorkspace";
+export type TerraformWorkspace = import("./terraformWorkspace").TerraformWorkspace;
+export const TerraformWorkspace: typeof import("./terraformWorkspace").TerraformWorkspace = null as any;
+utilities.lazyLoad(exports, ["TerraformWorkspace"], () => require("./terraformWorkspace"));
+
 
 // Export enums:
 export * from "./types/enums";
@@ -155,6 +160,8 @@ const _module = {
                 return new Stacks(name, <any>undefined, { urn })
             case "delivery:index:Stage":
                 return new Stage(name, <any>undefined, { urn })
+            case "delivery:index:TerraformWorkspace":
+                return new TerraformWorkspace(name, <any>undefined, { urn })
             default:
                 throw new Error(`unknown resource type ${type}`);
         }

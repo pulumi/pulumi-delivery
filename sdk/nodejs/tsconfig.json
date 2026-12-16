@@ -43,6 +43,7 @@
         "runner.ts",
         "stacks.ts",
         "stage.ts",
+        "terraformWorkspace.ts",
         "types/enums/index.ts",
         "types/index.ts",
         "types/input.ts",

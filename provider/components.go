@@ -121,6 +121,27 @@ type Stacks struct {
 	ChildUrns pulumi.StringMapOutput `pulumi:"childUrns"`
 }
 
+// TerraformWorkspaceArgs are the settings of a Terraform workspace member. The surface is deliberately
+// smaller than a Stacks entry: a Terraform run executes in the workspace, so environment, image,
+// preRunCommands and runner do not apply and are not in the schema.
+type TerraformWorkspaceArgs struct {
+	Stage            any                       `pulumi:"stage"`
+	Workspace        string                    `pulumi:"workspace"`
+	Source           any                       `pulumi:"source"`
+	WorkingDirectory string                    `pulumi:"workingDirectory"`
+	Variables        map[string]string         `pulumi:"variables,optional"`
+	Timeout          string                    `pulumi:"timeout,optional"`
+	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
+}
+
+type TerraformWorkspace struct {
+	pulumi.ResourceState
+	// Outputs are the outputs of the workspace.
+	Outputs pulumi.MapOutput `pulumi:"outputs"`
+	// ChildUrn is the URN of the internal child resource of the member.
+	ChildUrn pulumi.StringOutput `pulumi:"childUrn"`
+}
+
 type SourceArgs struct {
 	Repository string `pulumi:"repository"`
 	Branch     string `pulumi:"branch"`
@@ -206,12 +227,13 @@ var sourceKinds = map[string]string{
 }
 
 const (
-	typePipeline = "delivery:index:Pipeline"
-	typeAgent    = "delivery:index:Agent"
-	typeStage    = "delivery:index:Stage"
-	typeJob      = "delivery:index:Job"
-	typeStacks   = "delivery:index:Stacks"
-	typeArtifact = "delivery:index:Artifact"
+	typePipeline           = "delivery:index:Pipeline"
+	typeAgent              = "delivery:index:Agent"
+	typeStage              = "delivery:index:Stage"
+	typeJob                = "delivery:index:Job"
+	typeStacks             = "delivery:index:Stacks"
+	typeTerraformWorkspace = "delivery:index:TerraformWorkspace"
+	typeArtifact           = "delivery:index:Artifact"
 
 	typePipelineSource = "delivery:index:PipelineSource"
 	typeMemberRun      = "delivery:index:MemberRun"

@@ -61,6 +61,7 @@ func newProvider() (p.Provider, error) {
 			infer.ComponentF(notInferred[StageArgs, *Stage]),
 			infer.ComponentF(notInferred[JobArgs, *Job]),
 			infer.ComponentF(notInferred[StacksArgs, *Stacks]),
+			infer.ComponentF(notInferred[TerraformWorkspaceArgs, *TerraformWorkspace]),
 			infer.ComponentF(notInferred[ArtifactArgs, *Artifact]),
 			infer.ComponentF(notInferred[PipelineSourceArgs, *PipelineSource]),
 			infer.ComponentF(notInferred[SourceArgs, *GitHubSource]),

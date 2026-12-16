@@ -40,6 +40,8 @@ var referencePatches = []struct {
 	{[]string{"resources", typeJob, "inputProperties", "stage"}, func() map[string]any { return ref(typeStage) }},
 	{[]string{"resources", typeJob, "inputProperties", "source"}, sourceRef},
 	{[]string{"resources", typeStacks, "inputProperties", "stage"}, func() map[string]any { return ref(typeStage) }},
+	{[]string{"resources", typeTerraformWorkspace, "inputProperties", "stage"}, func() map[string]any { return ref(typeStage) }},
+	{[]string{"resources", typeTerraformWorkspace, "inputProperties", "source"}, sourceRef},
 	{[]string{"resources", typeArtifact, "inputProperties", "stage"}, func() map[string]any { return ref(typeStage) }},
 	{[]string{"types", "delivery:index:StacksEntry", "properties", "source"}, sourceRef},
 	{[]string{"resources", "delivery:index:GitHubSource", "inputProperties", "trigger"}, sourceTrigger},
@@ -166,7 +168,10 @@ func unplainInputs(doc map[string]any) {
 func hideInternals(doc map[string]any) {
 	resources, _ := doc["resources"].(map[string]any)
 	delete(resources, typeMemberRun)
-	for typ, name := range map[string]string{typeAgent: "childUrn", typeJob: "childUrn", typeArtifact: "childUrn", typeStacks: "childUrns"} {
+	for typ, name := range map[string]string{
+		typeAgent: "childUrn", typeJob: "childUrn", typeArtifact: "childUrn",
+		typeTerraformWorkspace: "childUrn", typeStacks: "childUrns",
+	} {
 		component, _ := resources[typ].(map[string]any)
 		if properties, ok := component["properties"].(map[string]any); ok {
 			delete(properties, name)

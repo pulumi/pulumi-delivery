@@ -41,7 +41,7 @@ func clientFor(organization string, resourceURN urn.URN) (*cloudclient.Client, e
 func isDeliveryComponent(typ string) bool {
 	_, source := sourceKinds[typ]
 	return source || typ == typePipeline || typ == typeAgent || typ == typeStage || typ == typeJob || typ == typeStacks ||
-		typ == typeArtifact || typ == typePipelineSource
+		typ == typeTerraformWorkspace || typ == typeArtifact || typ == typePipelineSource
 }
 
 // withDeliveryConstruct wraps the Construct of the provider. For a Delivery component it
@@ -56,7 +56,7 @@ func withDeliveryConstruct(config *ProviderConfig, sess *session, inner func(con
 		if !isDeliveryComponent(typ) {
 			return inner(ctx, req)
 		}
-		if (typ == typeAgent || typ == typeJob || typ == typeStacks || typ == typeArtifact) &&
+		if (typ == typeAgent || typ == typeJob || typ == typeStacks || typ == typeTerraformWorkspace || typ == typeArtifact) &&
 			req.ResourceHooks != nil && len(req.ResourceHooks.OnError) > 0 {
 			return p.ConstructResponse{}, errors.New("Delivery resources do not support error hooks. Use a retry or a new run.")
 		}
@@ -88,7 +88,7 @@ func withDeliveryConstruct(config *ProviderConfig, sess *session, inner func(con
 				inputs = inputs.Set("programSource", property.New(config.Source.value()))
 			}
 			switch typ {
-			case typePipeline, typeStage, typeJob:
+			case typePipeline, typeStage, typeJob, typeTerraformWorkspace:
 				inputs = principalForService(inputs)
 			case typeStacks:
 				inputs = entryPrincipalsForService(inputs)
@@ -298,7 +298,8 @@ func (v *pipelineValue) state(state property.Map) property.Map {
 }
 
 // qualifyStackNames prefixes the organization of the pipeline to the project/stack names in the inputs
-// (`pipeline` of a PipelineSource, `stack` of each Stacks entry), so that everything after sees org/project/stack.
+// (`pipeline` of a PipelineSource, `stack` of each Stacks entry), so that everything after sees org/project/stack, and
+// to the `workspace` of a TerraformWorkspace, which becomes org/project_stack.
 // Pulumi Cloud only accepts stacks of the organization of the pipeline. Other values are left for validation.
 func qualifyStackNames(typ string, inputs property.Map, organization string) property.Map {
 	// like gives v the secret mark and the dependencies of old.
@@ -318,6 +319,13 @@ func qualifyStackNames(typ string, inputs property.Map, organization string) pro
 	case typePipelineSource:
 		if v, ok := inputs.GetOk("pipeline"); ok {
 			inputs = inputs.Set("pipeline", qualify(v))
+		}
+	case typeTerraformWorkspace:
+		// Only a well-formed name is qualified, so validation quotes what the user wrote.
+		if v, ok := inputs.GetOk("workspace"); ok && v.IsString() && organization != "" {
+			if _, _, wellFormed := splitWorkspaceName(v.AsString()); wellFormed {
+				inputs = inputs.Set("workspace", like(v, property.New(organization+"/"+v.AsString())))
+			}
 		}
 	case typeStacks:
 		if stacks := inputs.Get("stacks"); stacks.IsMap() {
@@ -552,6 +560,39 @@ func validateInputs(typ string, inputs property.Map) error {
 		return validateRuleValue(inputs.Get("when"), 1)
 	case typeStacks:
 		return validateStacks(inputs)
+	case typeTerraformWorkspace:
+		if err := requireRef(inputs, "stage", typeStage); err != nil {
+			return err
+		}
+		if err := requireRef(inputs, "source", sourceTypes...); err != nil {
+			return err
+		}
+		if workspace := stringInput(inputs, "workspace"); workspace != "" {
+			// The organization of the pipeline has been added to a bare name.
+			name := workspace
+			if organization, rest, ok := strings.Cut(workspace, "/"); ok && organization != "" {
+				name = rest
+			}
+			if _, _, ok := splitWorkspaceName(name); !ok {
+				return fmt.Errorf("workspace must be the Terraform workspace name project_stack, not %q", workspace)
+			}
+		} else if err := requiredUnlessUnknown(inputs, "", "workspace"); err != nil {
+			return err
+		}
+		if err := requiredUnlessUnknown(inputs, stringInput(inputs, "workingDirectory"), "workingDirectory"); err != nil {
+			return err
+		}
+		// The service reads the directory as plain text, so a secret one would run Terraform at the repository root.
+		if value, ok := inputs.GetOk("workingDirectory"); ok && value.Secret() {
+			return errors.New("workingDirectory cannot be secret")
+		}
+		if err := validateVariables(inputs); err != nil {
+			return err
+		}
+		if err := validateTimeout(inputs); err != nil {
+			return err
+		}
+		return validateServicePrincipal(inputs)
 	case typePipelineSource:
 		if pipeline := stringInput(inputs, "pipeline"); pipeline != "" {
 			if parts := strings.Split(pipeline, "/"); len(parts) != 3 || slices.Contains(parts, "") {
@@ -601,6 +642,25 @@ func validateInputs(typ string, inputs property.Map) error {
 			return err
 		}
 		return checkEnvironment(inputs)
+	}
+	return nil
+}
+
+// validateVariables refuses a Terraform variable whose value is not a string. The service passes only strings to the
+// run, so any other value would be dropped and Terraform would use the variable's default. Unknown values pass.
+func validateVariables(inputs property.Map) error {
+	value, ok := inputs.GetOk("variables")
+	if !ok || value.IsNull() || value.IsComputed() {
+		return nil
+	}
+	if !value.IsMap() {
+		return errors.New("variables must be a map of strings")
+	}
+	variables := value.AsMap().AsMap()
+	for _, name := range slices.Sorted(maps.Keys(variables)) {
+		if v := variables[name]; !v.IsComputed() && !v.IsString() {
+			return fmt.Errorf("variables.%s must be a string", name)
+		}
 	}
 	return nil
 }
@@ -855,4 +915,14 @@ func (s ProgramSource) value() property.Map {
 		m["directory"] = property.New(s.Directory)
 	}
 	return property.NewMap(m)
+}
+
+// splitWorkspaceName splits a Terraform workspace name into its project and stack, as Pulumi Cloud's TFE API does:
+// the project is everything before the first underscore.
+func splitWorkspaceName(workspace string) (project, stack string, ok bool) {
+	project, stack, ok = strings.Cut(workspace, "_")
+	if !ok || project == "" || stack == "" || strings.Contains(workspace, "/") {
+		return "", "", false
+	}
+	return project, stack, true
 }
