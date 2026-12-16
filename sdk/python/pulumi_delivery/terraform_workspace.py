@@ -27,46 +27,34 @@ __all__ = ['TerraformWorkspaceArgs', 'TerraformWorkspace']
 @pulumi.input_type
 class TerraformWorkspaceArgs:
     def __init__(__self__, *,
-                 directory: pulumi.Input[_builtins.str],
                  source: pulumi.Input[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']],
-                 stack: pulumi.Input[_builtins.str],
                  stage: pulumi.Input['Stage'],
-                 config: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+                 working_directory: pulumi.Input[_builtins.str],
+                 workspace: pulumi.Input[_builtins.str],
                  service_principal: pulumi.Input[Optional['PipelineServicePrincipalArgs']] = None,
-                 timeout: pulumi.Input[Optional[_builtins.str]] = None):
+                 timeout: pulumi.Input[Optional[_builtins.str]] = None,
+                 variables: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None):
         """
         The set of arguments for constructing a TerraformWorkspace resource.
 
-        :param pulumi.Input[_builtins.str] directory: Directory that Terraform runs in, relative to the repository root.
         :param pulumi.Input[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']] source: VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.
-        :param pulumi.Input[_builtins.str] stack: Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
         :param pulumi.Input['Stage'] stage: Stage that the member runs in.
-        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] config: Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+        :param pulumi.Input[_builtins.str] working_directory: Directory that Terraform runs in, relative to the repository root.
+        :param pulumi.Input[_builtins.str] workspace: Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
         :param pulumi.Input['PipelineServicePrincipalArgs'] service_principal: Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
         :param pulumi.Input[_builtins.str] timeout: Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
+        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] variables: Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
         """
-        pulumi.set(__self__, "directory", directory)
         pulumi.set(__self__, "source", source)
-        pulumi.set(__self__, "stack", stack)
         pulumi.set(__self__, "stage", stage)
-        if config is not None:
-            pulumi.set(__self__, "config", config)
+        pulumi.set(__self__, "working_directory", working_directory)
+        pulumi.set(__self__, "workspace", workspace)
         if service_principal is not None:
             pulumi.set(__self__, "service_principal", service_principal)
         if timeout is not None:
             pulumi.set(__self__, "timeout", timeout)
-
-    @_builtins.property
-    @pulumi.getter
-    def directory(self) -> pulumi.Input[_builtins.str]:
-        """
-        Directory that Terraform runs in, relative to the repository root.
-        """
-        return pulumi.get(self, "directory")
-
-    @directory.setter
-    def directory(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "directory", value)
+        if variables is not None:
+            pulumi.set(__self__, "variables", variables)
 
     @_builtins.property
     @pulumi.getter
@@ -82,18 +70,6 @@ class TerraformWorkspaceArgs:
 
     @_builtins.property
     @pulumi.getter
-    def stack(self) -> pulumi.Input[_builtins.str]:
-        """
-        Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-        """
-        return pulumi.get(self, "stack")
-
-    @stack.setter
-    def stack(self, value: pulumi.Input[_builtins.str]):
-        pulumi.set(self, "stack", value)
-
-    @_builtins.property
-    @pulumi.getter
     def stage(self) -> pulumi.Input['Stage']:
         """
         Stage that the member runs in.
@@ -105,16 +81,28 @@ class TerraformWorkspaceArgs:
         pulumi.set(self, "stage", value)
 
     @_builtins.property
-    @pulumi.getter
-    def config(self) -> pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]]:
+    @pulumi.getter(name="workingDirectory")
+    def working_directory(self) -> pulumi.Input[_builtins.str]:
         """
-        Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+        Directory that Terraform runs in, relative to the repository root.
         """
-        return pulumi.get(self, "config")
+        return pulumi.get(self, "working_directory")
 
-    @config.setter
-    def config(self, value: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]]):
-        pulumi.set(self, "config", value)
+    @working_directory.setter
+    def working_directory(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "working_directory", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def workspace(self) -> pulumi.Input[_builtins.str]:
+        """
+        Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+        """
+        return pulumi.get(self, "workspace")
+
+    @workspace.setter
+    def workspace(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "workspace", value)
 
     @_builtins.property
     @pulumi.getter(name="servicePrincipal")
@@ -140,6 +128,18 @@ class TerraformWorkspaceArgs:
     def timeout(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "timeout", value)
 
+    @_builtins.property
+    @pulumi.getter
+    def variables(self) -> pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]]:
+        """
+        Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+        """
+        return pulumi.get(self, "variables")
+
+    @variables.setter
+    def variables(self, value: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "variables", value)
+
 
 @pulumi.type_token("delivery:index:TerraformWorkspace")
 class TerraformWorkspace(pulumi.ComponentResource):
@@ -147,18 +147,18 @@ class TerraformWorkspace(pulumi.ComponentResource):
     def __init__(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
-                 config: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
-                 directory: pulumi.Input[Optional[_builtins.str]] = None,
                  service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  source: pulumi.Input[Optional[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']]] = None,
-                 stack: pulumi.Input[Optional[_builtins.str]] = None,
                  stage: pulumi.Input[Optional['Stage']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None,
+                 variables: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+                 working_directory: pulumi.Input[Optional[_builtins.str]] = None,
+                 workspace: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         """
         Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
 
-        Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+        Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
 
         A resource that is not a Delivery resource waits for the member when it uses an output of the member.
 
@@ -166,13 +166,13 @@ class TerraformWorkspace(pulumi.ComponentResource):
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] config: Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-        :param pulumi.Input[_builtins.str] directory: Directory that Terraform runs in, relative to the repository root.
         :param pulumi.Input[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']] service_principal: Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
         :param pulumi.Input[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']] source: VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.
-        :param pulumi.Input[_builtins.str] stack: Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
         :param pulumi.Input['Stage'] stage: Stage that the member runs in.
         :param pulumi.Input[_builtins.str] timeout: Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
+        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] variables: Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+        :param pulumi.Input[_builtins.str] working_directory: Directory that Terraform runs in, relative to the repository root.
+        :param pulumi.Input[_builtins.str] workspace: Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
         """
         ...
     @overload
@@ -183,7 +183,7 @@ class TerraformWorkspace(pulumi.ComponentResource):
         """
         Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
 
-        Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+        Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
 
         A resource that is not a Delivery resource waits for the member when it uses an output of the member.
 
@@ -204,13 +204,13 @@ class TerraformWorkspace(pulumi.ComponentResource):
     def _internal_init(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
-                 config: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
-                 directory: pulumi.Input[Optional[_builtins.str]] = None,
                  service_principal: pulumi.Input[Optional[Union['PipelineServicePrincipalArgs', 'PipelineServicePrincipalArgsDict']]] = None,
                  source: pulumi.Input[Optional[Union['GitHubSource', 'GitLabSource', 'BitbucketSource', 'AzureDevOpsSource', 'EntireSource', 'OriginSource']]] = None,
-                 stack: pulumi.Input[Optional[_builtins.str]] = None,
                  stage: pulumi.Input[Optional['Stage']] = None,
                  timeout: pulumi.Input[Optional[_builtins.str]] = None,
+                 variables: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+                 working_directory: pulumi.Input[Optional[_builtins.str]] = None,
+                 workspace: pulumi.Input[Optional[_builtins.str]] = None,
                  __props__=None):
         opts = pulumi.ResourceOptions.merge(_utilities.get_resource_opts_defaults(), opts)
         if not isinstance(opts, pulumi.ResourceOptions):
@@ -222,21 +222,21 @@ class TerraformWorkspace(pulumi.ComponentResource):
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
             __props__ = TerraformWorkspaceArgs.__new__(TerraformWorkspaceArgs)
 
-            __props__.__dict__["config"] = config
-            if directory is None and not opts.urn:
-                raise TypeError("Missing required property 'directory'")
-            __props__.__dict__["directory"] = directory
             __props__.__dict__["service_principal"] = service_principal
             if source is None and not opts.urn:
                 raise TypeError("Missing required property 'source'")
             __props__.__dict__["source"] = source
-            if stack is None and not opts.urn:
-                raise TypeError("Missing required property 'stack'")
-            __props__.__dict__["stack"] = stack
             if stage is None and not opts.urn:
                 raise TypeError("Missing required property 'stage'")
             __props__.__dict__["stage"] = stage
             __props__.__dict__["timeout"] = timeout
+            __props__.__dict__["variables"] = variables
+            if working_directory is None and not opts.urn:
+                raise TypeError("Missing required property 'working_directory'")
+            __props__.__dict__["working_directory"] = working_directory
+            if workspace is None and not opts.urn:
+                raise TypeError("Missing required property 'workspace'")
+            __props__.__dict__["workspace"] = workspace
             __props__.__dict__["outputs"] = None
         super(TerraformWorkspace, __self__).__init__(
             'delivery:index:TerraformWorkspace',

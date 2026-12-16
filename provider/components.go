@@ -126,10 +126,10 @@ type Stacks struct {
 // preRunCommands and runner do not apply and are not in the schema.
 type TerraformWorkspaceArgs struct {
 	Stage            any                       `pulumi:"stage"`
-	Stack            string                    `pulumi:"stack"`
+	Workspace        string                    `pulumi:"workspace"`
 	Source           any                       `pulumi:"source"`
-	Directory        string                    `pulumi:"directory"`
-	Config           map[string]string         `pulumi:"config,optional"`
+	WorkingDirectory string                    `pulumi:"workingDirectory"`
+	Variables        map[string]string         `pulumi:"variables,optional"`
 	Timeout          string                    `pulumi:"timeout,optional"`
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal,optional"`
 }

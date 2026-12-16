@@ -298,7 +298,8 @@ func (v *pipelineValue) state(state property.Map) property.Map {
 }
 
 // qualifyStackNames prefixes the organization of the pipeline to the project/stack names in the inputs
-// (`pipeline` of a PipelineSource, `stack` of each Stacks entry), so that everything after sees org/project/stack.
+// (`pipeline` of a PipelineSource, `stack` of each Stacks entry), so that everything after sees org/project/stack, and
+// to the `workspace` of a TerraformWorkspace, which becomes org/project_stack.
 // Pulumi Cloud only accepts stacks of the organization of the pipeline. Other values are left for validation.
 func qualifyStackNames(typ string, inputs property.Map, organization string) property.Map {
 	// like gives v the secret mark and the dependencies of old.
@@ -320,8 +321,11 @@ func qualifyStackNames(typ string, inputs property.Map, organization string) pro
 			inputs = inputs.Set("pipeline", qualify(v))
 		}
 	case typeTerraformWorkspace:
-		if v, ok := inputs.GetOk("stack"); ok {
-			inputs = inputs.Set("stack", qualify(v))
+		// Only a well-formed name is qualified, so validation quotes what the user wrote.
+		if v, ok := inputs.GetOk("workspace"); ok && v.IsString() && organization != "" {
+			if _, _, wellFormed := splitWorkspaceName(v.AsString()); wellFormed {
+				inputs = inputs.Set("workspace", like(v, property.New(organization+"/"+v.AsString())))
+			}
 		}
 	case typeStacks:
 		if stacks := inputs.Get("stacks"); stacks.IsMap() {
@@ -563,14 +567,19 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := requireRef(inputs, "source", sourceTypes...); err != nil {
 			return err
 		}
-		if stackName := stringInput(inputs, "stack"); stackName != "" {
-			if parts := strings.Split(stackName, "/"); len(parts) != 3 || slices.Contains(parts, "") {
-				return fmt.Errorf("stack must be project/stack, not %q", stackName)
+		if workspace := stringInput(inputs, "workspace"); workspace != "" {
+			// The organization of the pipeline has been added to a bare name.
+			name := workspace
+			if organization, rest, ok := strings.Cut(workspace, "/"); ok && organization != "" {
+				name = rest
 			}
-		} else if err := requiredUnlessUnknown(inputs, "", "stack"); err != nil {
+			if _, _, ok := splitWorkspaceName(name); !ok {
+				return fmt.Errorf("workspace must be the Terraform workspace name project_stack, not %q", workspace)
+			}
+		} else if err := requiredUnlessUnknown(inputs, "", "workspace"); err != nil {
 			return err
 		}
-		if err := requiredUnlessUnknown(inputs, stringInput(inputs, "directory"), "directory"); err != nil {
+		if err := requiredUnlessUnknown(inputs, stringInput(inputs, "workingDirectory"), "workingDirectory"); err != nil {
 			return err
 		}
 		if err := validateTimeout(inputs); err != nil {
@@ -880,4 +889,14 @@ func (s ProgramSource) value() property.Map {
 		m["directory"] = property.New(s.Directory)
 	}
 	return property.NewMap(m)
+}
+
+// splitWorkspaceName splits a Terraform workspace name into its project and stack, as Pulumi Cloud's TFE API does:
+// the project is everything before the first underscore.
+func splitWorkspaceName(workspace string) (project, stack string, ok bool) {
+	project, stack, ok = strings.Cut(workspace, "_")
+	if !ok || project == "" || stack == "" || strings.Contains(workspace, "/") {
+		return "", "", false
+	}
+	return project, stack, true
 }

@@ -22,12 +22,12 @@ func terraformWorkspaceRequest(dryRun bool) p.ConstructRequest {
 		Organization: "org",
 		DryRun:       dryRun,
 		Inputs: property.NewMap(map[string]property.Value{
-			"stage":     reference(typeStage, "dev"),
-			"stack":     property.New("tf-workspaces/network"),
-			"source":    reference("delivery:index:GitHubSource", "code"),
-			"directory": property.New("network"),
-			"config":    property.New(property.NewMap(map[string]property.Value{"environment": property.New("prod")})),
-			"timeout":   property.New("30m"),
+			"stage":            reference(typeStage, "dev"),
+			"workspace":        property.New("tf-workspaces_network"),
+			"source":           reference("delivery:index:GitHubSource", "code"),
+			"workingDirectory": property.New("network"),
+			"variables":        property.New(property.NewMap(map[string]property.Value{"environment": property.New("prod")})),
+			"timeout":          property.New("30m"),
 		}),
 	}
 }
@@ -47,8 +47,11 @@ func TestTerraformWorkspaceDeclaration(t *testing.T) {
 
 	inputs, err := stack.DeserializeProperties(d["inputs"].(map[string]any), config.NewErrorCrypter("no ciphertext"))
 	require.NoError(t, err)
-	assert.Equal(t, "org/tf-workspaces/network", inputs["stack"].StringValue(), "the stack is qualified with the organization")
-	assert.Equal(t, "prod", inputs["config"].ObjectValue()["environment"].StringValue())
+	// The service reads the fields as the user wrote them; the workspace name gains the organization, as the stack of
+	// a Stacks entry does.
+	assert.Equal(t, "org/tf-workspaces_network", inputs["workspace"].StringValue(), "the workspace is qualified with the organization")
+	assert.Equal(t, "network", inputs["workingDirectory"].StringValue())
+	assert.Equal(t, "prod", inputs["variables"].ObjectValue()["environment"].StringValue())
 	assert.Equal(t, float64(1800), inputs["timeout"].NumberValue(), "the service reads the timeout in seconds")
 }
 
@@ -75,7 +78,7 @@ func TestTerraformWorkspaceRegistersOneChildWithNoEntry(t *testing.T) {
 	_, hasEntry := child.GetOk("entry")
 	assert.False(t, hasEntry, "a Terraform workspace member has no entry")
 	childInputs := child.Get("declaration").AsMap().Get("inputs").AsMap()
-	assert.Equal(t, "org/tf-workspaces/network", childInputs.Get("stack").AsString())
+	assert.Equal(t, "org/tf-workspaces_network", childInputs.Get("workspace").AsString())
 	assert.Equal(t, "30m", childInputs.Get("timeout").AsString(), "the component keeps the duration the user wrote")
 }
 
@@ -137,12 +140,12 @@ func TestTerraformWorkspaceValidation(t *testing.T) {
 
 	require.NoError(t, construct(same))
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
-		return inputs.Delete("stack")
-	}), "stack is required")
-	for _, bad := range []string{"s", "a/b/c/d", "/s", "p/", "org//s"} {
+		return inputs.Delete("workspace")
+	}), "workspace is required")
+	for _, bad := range []string{"s", "_s", "p_", "tf-workspaces/network", "a/b/c_d"} {
 		require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
-			return inputs.Set("stack", property.New(bad))
-		}), fmt.Sprintf("stack must be project/stack, not %q", bad), bad)
+			return inputs.Set("workspace", property.New(bad))
+		}), fmt.Sprintf("workspace must be the Terraform workspace name project_stack, not %q", bad), bad)
 	}
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
 		return inputs.Delete("source")
@@ -154,8 +157,8 @@ func TestTerraformWorkspaceValidation(t *testing.T) {
 		return inputs.Set("stage", reference(typeJob, "build"))
 	}), "stage must be one of [delivery:index:Stage], not delivery:index:Job")
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
-		return inputs.Delete("directory")
-	}), "directory is required")
+		return inputs.Delete("workingDirectory")
+	}), "workingDirectory is required")
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
 		return inputs.Set("timeout", property.New("3m"))
 	}), "timeout must be a duration from 5m to 24h")
@@ -166,7 +169,7 @@ func TestTerraformWorkspaceValidation(t *testing.T) {
 	}), "servicePrincipal takes userId or teamName, not both")
 	// Unknown inputs pass: a preview may not know them yet.
 	require.NoError(t, construct(func(inputs property.Map) property.Map {
-		for _, name := range []string{"stage", "stack", "source", "directory", "config", "timeout"} {
+		for _, name := range []string{"stage", "workspace", "source", "workingDirectory", "variables", "timeout"} {
 			inputs = inputs.Set(name, property.New(property.Computed))
 		}
 		return inputs
@@ -201,7 +204,7 @@ func TestSchemaOfTheTerraformWorkspace(t *testing.T) {
 	assert.JSONEq(t, `{"type":"string"}`, stripDescription(t, workspace.Inputs["timeout"]))
 	assert.JSONEq(t, `{"$ref":"#/types/delivery:index:PipelineServicePrincipal"}`,
 		stripDescription(t, workspace.Inputs["servicePrincipal"]))
-	assert.ElementsMatch(t, []string{"stage", "stack", "source", "directory"}, workspace.Required)
+	assert.ElementsMatch(t, []string{"stage", "workspace", "source", "workingDirectory"}, workspace.Required)
 
 	// What a Terraform run cannot honor is not in the schema.
 	for _, name := range []string{"environment", "image", "preRunCommands", "runner"} {

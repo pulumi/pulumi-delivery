@@ -365,7 +365,7 @@ func (r *StacksEntry) Annotate(a infer.Annotator) {
 func (r *TerraformWorkspace) Annotate(a infer.Annotator) {
 	a.Describe(r, `Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
 
-Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
 
 A resource that is not a Delivery resource waits for the member when it uses an output of the member.
 
@@ -376,10 +376,10 @@ import * as delivery from "@pulumi/delivery";
 
 new delivery.TerraformWorkspace("network", {
     stage: prod,
-    stack: "tf-workspaces/network",
+    workspace: "tf-workspaces_network",
     source: code,
-    directory: "network",
-    config: { environment: "prod" },
+    workingDirectory: "network",
+    variables: { environment: "prod" },
 });
 `+"```")
 	a.Describe(&r.Outputs, "Outputs of the workspace, by output name. They are unknown until the member runs. If one output is secret, the whole map is secret.")
@@ -388,10 +388,10 @@ new delivery.TerraformWorkspace("network", {
 func (r *TerraformWorkspaceArgs) Annotate(a infer.Annotator) {
 	a.Describe(r, "Terraform workspace member settings.")
 	a.Describe(&r.Stage, "Stage that the member runs in.")
-	a.Describe(&r.Stack, "Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.")
+	a.Describe(&r.Workspace, "Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.")
 	a.Describe(&r.Source, "VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.")
-	a.Describe(&r.Directory, "Directory that Terraform runs in, relative to the repository root.")
-	a.Describe(&r.Config, "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.")
+	a.Describe(&r.WorkingDirectory, "Directory that Terraform runs in, relative to the repository root.")
+	a.Describe(&r.Variables, "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.")
 	a.Describe(&r.Timeout, "Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.")
 	a.Describe(&r.ServicePrincipal, "Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.")
 }

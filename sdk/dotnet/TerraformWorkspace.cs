@@ -12,7 +12,7 @@ namespace Pulumi.Delivery
     /// <summary>
     /// Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
     /// 
-    /// Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+    /// Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
     /// 
     /// A resource that is not a Delivery resource waits for the member when it uses an output of the member.
     /// 
@@ -56,24 +56,6 @@ namespace Pulumi.Delivery
 
     public sealed class TerraformWorkspaceArgs : global::Pulumi.ResourceArgs
     {
-        [Input("config")]
-        private InputMap<string>? _config;
-
-        /// <summary>
-        /// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-        /// </summary>
-        public InputMap<string> Config
-        {
-            get => _config ?? (_config = new InputMap<string>());
-            set => _config = value;
-        }
-
-        /// <summary>
-        /// Directory that Terraform runs in, relative to the repository root.
-        /// </summary>
-        [Input("directory", required: true)]
-        public Input<string> Directory { get; set; } = null!;
-
         /// <summary>
         /// Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
         /// </summary>
@@ -87,12 +69,6 @@ namespace Pulumi.Delivery
         public object Source { get; set; } = null!;
 
         /// <summary>
-        /// Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-        /// </summary>
-        [Input("stack", required: true)]
-        public Input<string> Stack { get; set; } = null!;
-
-        /// <summary>
         /// Stage that the member runs in.
         /// </summary>
         [Input("stage", required: true)]
@@ -103,6 +79,30 @@ namespace Pulumi.Delivery
         /// </summary>
         [Input("timeout")]
         public Input<string>? Timeout { get; set; }
+
+        [Input("variables")]
+        private InputMap<string>? _variables;
+
+        /// <summary>
+        /// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+        /// </summary>
+        public InputMap<string> Variables
+        {
+            get => _variables ?? (_variables = new InputMap<string>());
+            set => _variables = value;
+        }
+
+        /// <summary>
+        /// Directory that Terraform runs in, relative to the repository root.
+        /// </summary>
+        [Input("workingDirectory", required: true)]
+        public Input<string> WorkingDirectory { get; set; } = null!;
+
+        /// <summary>
+        /// Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+        /// </summary>
+        [Input("workspace", required: true)]
+        public Input<string> Workspace { get; set; } = null!;
 
         public TerraformWorkspaceArgs()
         {

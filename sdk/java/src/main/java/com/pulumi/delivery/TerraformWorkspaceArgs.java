@@ -27,36 +27,6 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
     public static final TerraformWorkspaceArgs Empty = new TerraformWorkspaceArgs();
 
     /**
-     * Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-     * 
-     */
-    @Import(name="config")
-    private @Nullable Output<Map<String,String>> config;
-
-    /**
-     * @return Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-     * 
-     */
-    public Optional<Output<Map<String,String>>> config() {
-        return Optional.ofNullable(this.config);
-    }
-
-    /**
-     * Directory that Terraform runs in, relative to the repository root.
-     * 
-     */
-    @Import(name="directory", required=true)
-    private Output<String> directory;
-
-    /**
-     * @return Directory that Terraform runs in, relative to the repository root.
-     * 
-     */
-    public Output<String> directory() {
-        return this.directory;
-    }
-
-    /**
      * Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
      * 
      */
@@ -84,21 +54,6 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
      */
     public Output<Object> source() {
         return this.source;
-    }
-
-    /**
-     * Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-     * 
-     */
-    @Import(name="stack", required=true)
-    private Output<String> stack;
-
-    /**
-     * @return Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-     * 
-     */
-    public Output<String> stack() {
-        return this.stack;
     }
 
     /**
@@ -131,16 +86,61 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
         return Optional.ofNullable(this.timeout);
     }
 
+    /**
+     * Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+     * 
+     */
+    @Import(name="variables")
+    private @Nullable Output<Map<String,String>> variables;
+
+    /**
+     * @return Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+     * 
+     */
+    public Optional<Output<Map<String,String>>> variables() {
+        return Optional.ofNullable(this.variables);
+    }
+
+    /**
+     * Directory that Terraform runs in, relative to the repository root.
+     * 
+     */
+    @Import(name="workingDirectory", required=true)
+    private Output<String> workingDirectory;
+
+    /**
+     * @return Directory that Terraform runs in, relative to the repository root.
+     * 
+     */
+    public Output<String> workingDirectory() {
+        return this.workingDirectory;
+    }
+
+    /**
+     * Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+     * 
+     */
+    @Import(name="workspace", required=true)
+    private Output<String> workspace;
+
+    /**
+     * @return Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+     * 
+     */
+    public Output<String> workspace() {
+        return this.workspace;
+    }
+
     private TerraformWorkspaceArgs() {}
 
     private TerraformWorkspaceArgs(TerraformWorkspaceArgs $) {
-        this.config = $.config;
-        this.directory = $.directory;
         this.servicePrincipal = $.servicePrincipal;
         this.source = $.source;
-        this.stack = $.stack;
         this.stage = $.stage;
         this.timeout = $.timeout;
+        this.variables = $.variables;
+        this.workingDirectory = $.workingDirectory;
+        this.workspace = $.workspace;
     }
 
     public static Builder builder() {
@@ -159,48 +159,6 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
 
         public Builder(TerraformWorkspaceArgs defaults) {
             $ = new TerraformWorkspaceArgs(Objects.requireNonNull(defaults));
-        }
-
-        /**
-         * @param config Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder config(@Nullable Output<Map<String,String>> config) {
-            $.config = config;
-            return this;
-        }
-
-        /**
-         * @param config Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder config(Map<String,String> config) {
-            return config(Output.of(config));
-        }
-
-        /**
-         * @param directory Directory that Terraform runs in, relative to the repository root.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder directory(Output<String> directory) {
-            $.directory = directory;
-            return this;
-        }
-
-        /**
-         * @param directory Directory that Terraform runs in, relative to the repository root.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder directory(String directory) {
-            return directory(Output.of(directory));
         }
 
         /**
@@ -246,27 +204,6 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
         }
 
         /**
-         * @param stack Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder stack(Output<String> stack) {
-            $.stack = stack;
-            return this;
-        }
-
-        /**
-         * @param stack Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-         * 
-         * @return builder
-         * 
-         */
-        public Builder stack(String stack) {
-            return stack(Output.of(stack));
-        }
-
-        /**
          * @param stage Stage that the member runs in.
          * 
          * @return builder
@@ -308,18 +245,81 @@ public final class TerraformWorkspaceArgs extends com.pulumi.resources.ResourceA
             return timeout(Output.of(timeout));
         }
 
+        /**
+         * @param variables Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder variables(@Nullable Output<Map<String,String>> variables) {
+            $.variables = variables;
+            return this;
+        }
+
+        /**
+         * @param variables Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder variables(Map<String,String> variables) {
+            return variables(Output.of(variables));
+        }
+
+        /**
+         * @param workingDirectory Directory that Terraform runs in, relative to the repository root.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workingDirectory(Output<String> workingDirectory) {
+            $.workingDirectory = workingDirectory;
+            return this;
+        }
+
+        /**
+         * @param workingDirectory Directory that Terraform runs in, relative to the repository root.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workingDirectory(String workingDirectory) {
+            return workingDirectory(Output.of(workingDirectory));
+        }
+
+        /**
+         * @param workspace Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workspace(Output<String> workspace) {
+            $.workspace = workspace;
+            return this;
+        }
+
+        /**
+         * @param workspace Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder workspace(String workspace) {
+            return workspace(Output.of(workspace));
+        }
+
         public TerraformWorkspaceArgs build() {
-            if ($.directory == null) {
-                throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "directory");
-            }
             if ($.source == null) {
                 throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "source");
             }
-            if ($.stack == null) {
-                throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "stack");
-            }
             if ($.stage == null) {
                 throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "stage");
+            }
+            if ($.workingDirectory == null) {
+                throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "workingDirectory");
+            }
+            if ($.workspace == null) {
+                throw new MissingRequiredPropertyException("TerraformWorkspaceArgs", "workspace");
             }
             return $;
         }

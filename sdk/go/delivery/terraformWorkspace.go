@@ -14,7 +14,7 @@ import (
 
 // Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
 //
-// Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+// Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
 //
 // A resource that is not a Delivery resource waits for the member when it uses an output of the member.
 //
@@ -33,17 +33,17 @@ func NewTerraformWorkspace(ctx *pulumi.Context,
 		return nil, errors.New("missing one or more required arguments")
 	}
 
-	if args.Directory == nil {
-		return nil, errors.New("invalid value for required argument 'Directory'")
-	}
 	if args.Source == nil {
 		return nil, errors.New("invalid value for required argument 'Source'")
 	}
-	if args.Stack == nil {
-		return nil, errors.New("invalid value for required argument 'Stack'")
-	}
 	if args.Stage == nil {
 		return nil, errors.New("invalid value for required argument 'Stage'")
+	}
+	if args.WorkingDirectory == nil {
+		return nil, errors.New("invalid value for required argument 'WorkingDirectory'")
+	}
+	if args.Workspace == nil {
+		return nil, errors.New("invalid value for required argument 'Workspace'")
 	}
 	opts = internal.PkgResourceDefaultOpts(opts)
 	var resource TerraformWorkspace
@@ -55,38 +55,38 @@ func NewTerraformWorkspace(ctx *pulumi.Context,
 }
 
 type terraformWorkspaceArgs struct {
-	// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-	Config map[string]string `pulumi:"config"`
-	// Directory that Terraform runs in, relative to the repository root.
-	Directory string `pulumi:"directory"`
 	// Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal *PipelineServicePrincipal `pulumi:"servicePrincipal"`
 	// VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.
 	Source interface{} `pulumi:"source"`
-	// Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-	Stack string `pulumi:"stack"`
 	// Stage that the member runs in.
 	Stage *Stage `pulumi:"stage"`
 	// Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
 	Timeout *string `pulumi:"timeout"`
+	// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+	Variables map[string]string `pulumi:"variables"`
+	// Directory that Terraform runs in, relative to the repository root.
+	WorkingDirectory string `pulumi:"workingDirectory"`
+	// Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+	Workspace string `pulumi:"workspace"`
 }
 
 // The set of arguments for constructing a TerraformWorkspace resource.
 type TerraformWorkspaceArgs struct {
-	// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-	Config pulumi.StringMapInput
-	// Directory that Terraform runs in, relative to the repository root.
-	Directory pulumi.StringInput
 	// Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
 	ServicePrincipal PipelineServicePrincipalPtrInput
 	// VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace.
 	Source pulumi.Input
-	// Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-	Stack pulumi.StringInput
 	// Stage that the member runs in.
 	Stage StageInput
 	// Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
 	Timeout pulumi.StringPtrInput
+	// Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+	Variables pulumi.StringMapInput
+	// Directory that Terraform runs in, relative to the repository root.
+	WorkingDirectory pulumi.StringInput
+	// Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+	Workspace pulumi.StringInput
 }
 
 func (TerraformWorkspaceArgs) ElementType() reflect.Type {

@@ -12,7 +12,7 @@ import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSo
 /**
  * Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.
  *
- * Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.
+ * Delivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.
  *
  * A resource that is not a Delivery resource waits for the member when it uses an output of the member.
  *
@@ -23,10 +23,10 @@ import {AzureDevOpsSource, BitbucketSource, EntireSource, GitHubSource, GitLabSo
  *
  * new delivery.TerraformWorkspace("network", {
  *     stage: prod,
- *     stack: "tf-workspaces/network",
+ *     workspace: "tf-workspaces_network",
  *     source: code,
- *     directory: "network",
- *     config: { environment: "prod" },
+ *     workingDirectory: "network",
+ *     variables: { environment: "prod" },
  * });
  * ```
  */
@@ -61,25 +61,25 @@ export class TerraformWorkspace extends pulumi.ComponentResource {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
-            if (args?.directory === undefined && !opts.urn) {
-                throw new Error("Missing required property 'directory'");
-            }
             if (args?.source === undefined && !opts.urn) {
                 throw new Error("Missing required property 'source'");
-            }
-            if (args?.stack === undefined && !opts.urn) {
-                throw new Error("Missing required property 'stack'");
             }
             if (args?.stage === undefined && !opts.urn) {
                 throw new Error("Missing required property 'stage'");
             }
-            resourceInputs["config"] = args?.config;
-            resourceInputs["directory"] = args?.directory;
+            if (args?.workingDirectory === undefined && !opts.urn) {
+                throw new Error("Missing required property 'workingDirectory'");
+            }
+            if (args?.workspace === undefined && !opts.urn) {
+                throw new Error("Missing required property 'workspace'");
+            }
             resourceInputs["servicePrincipal"] = args?.servicePrincipal;
             resourceInputs["source"] = args?.source;
-            resourceInputs["stack"] = args?.stack;
             resourceInputs["stage"] = args?.stage;
             resourceInputs["timeout"] = args?.timeout;
+            resourceInputs["variables"] = args?.variables;
+            resourceInputs["workingDirectory"] = args?.workingDirectory;
+            resourceInputs["workspace"] = args?.workspace;
             resourceInputs["outputs"] = undefined /*out*/;
         } else {
             resourceInputs["outputs"] = undefined /*out*/;
@@ -94,14 +94,6 @@ export class TerraformWorkspace extends pulumi.ComponentResource {
  */
 export interface TerraformWorkspaceArgs {
     /**
-     * Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
-     */
-    config?: pulumi.Input<{[key: string]: pulumi.Input<string>} | undefined>;
-    /**
-     * Directory that Terraform runs in, relative to the repository root.
-     */
-    directory: pulumi.Input<string>;
-    /**
      * Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline.
      */
     servicePrincipal?: pulumi.Input<inputs.PipelineServicePrincipalArgs | undefined>;
@@ -110,10 +102,6 @@ export interface TerraformWorkspaceArgs {
      */
     source: pulumi.Input<GitHubSource | GitLabSource | BitbucketSource | AzureDevOpsSource | EntireSource | OriginSource>;
     /**
-     * Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
-     */
-    stack: pulumi.Input<string>;
-    /**
      * Stage that the member runs in.
      */
     stage: pulumi.Input<Stage>;
@@ -121,4 +109,16 @@ export interface TerraformWorkspaceArgs {
      * Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h.
      */
     timeout?: pulumi.Input<string | undefined>;
+    /**
+     * Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace.
+     */
+    variables?: pulumi.Input<{[key: string]: pulumi.Input<string>} | undefined>;
+    /**
+     * Directory that Terraform runs in, relative to the repository root.
+     */
+    workingDirectory: pulumi.Input<string>;
+    /**
+     * Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run.
+     */
+    workspace: pulumi.Input<string>;
 }

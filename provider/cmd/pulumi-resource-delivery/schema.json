@@ -946,7 +946,7 @@
       "isComponent": true
     },
     "delivery:index:TerraformWorkspace": {
-      "description": "Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.\n\nDelivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in directory. The VCS settings of the workspace are not read. Config values reach the run as Terraform input variables.\n\nA resource that is not a Delivery resource waits for the member when it uses an output of the member.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nnew delivery.TerraformWorkspace(\"network\", {\n    stage: prod,\n    stack: \"tf-workspaces/network\",\n    source: code,\n    directory: \"network\",\n    config: { environment: \"prod\" },\n});\n```",
+      "description": "Updates an existing Terraform or OpenTofu workspace in a stage. The target stack must be a Terraform workspace with remote execution, in the organization of the pipeline. Create it before the first run.\n\nDelivery creates a Terraform run for the workspace: it checks out the source at the commit of the run and runs Terraform in workingDirectory. The VCS settings of the workspace are not read. The variables reach the run as Terraform input variables.\n\nA resource that is not a Delivery resource waits for the member when it uses an output of the member.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nnew delivery.TerraformWorkspace(\"network\", {\n    stage: prod,\n    workspace: \"tf-workspaces_network\",\n    source: code,\n    workingDirectory: \"network\",\n    variables: { environment: \"prod\" },\n});\n```",
       "properties": {
         "outputs": {
           "type": "object",
@@ -960,17 +960,6 @@
         "outputs"
       ],
       "inputProperties": {
-        "config": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace."
-        },
-        "directory": {
-          "type": "string",
-          "description": "Directory that Terraform runs in, relative to the repository root."
-        },
         "servicePrincipal": {
           "$ref": "#/types/delivery:index:PipelineServicePrincipal",
           "description": "Service principal or team that the member runs as. Without it, the member runs as the identity of its stage, or of the pipeline."
@@ -998,10 +987,6 @@
           ],
           "description": "VCS source to check out. The run uses the commit of the run for this source, never the VCS settings of the workspace."
         },
-        "stack": {
-          "type": "string",
-          "description": "Target stack as project/stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run."
-        },
         "stage": {
           "$ref": "#/resources/delivery:index:Stage",
           "description": "Stage that the member runs in."
@@ -1009,13 +994,28 @@
         "timeout": {
           "type": "string",
           "description": "Maximum run time, as a Go duration such as 30m. It must be from 5m to 24h in whole seconds. The default is 2h."
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Terraform input variables that Delivery sets on the run. Values are plain strings. Delivery rejects secret values. Keep secrets in the variables of the workspace."
+        },
+        "workingDirectory": {
+          "type": "string",
+          "description": "Directory that Terraform runs in, relative to the repository root."
+        },
+        "workspace": {
+          "type": "string",
+          "description": "Name of the target workspace, as the Terraform CLI names it in a cloud block: project_stack. It must be a Terraform workspace with remote execution, in the organization of the pipeline, and exist before the first run."
         }
       },
       "requiredInputs": [
         "stage",
-        "stack",
+        "workspace",
         "source",
-        "directory"
+        "workingDirectory"
       ],
       "isComponent": true
     }
