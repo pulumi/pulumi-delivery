@@ -160,6 +160,30 @@ func TestTerraformWorkspaceValidation(t *testing.T) {
 		return inputs.Delete("workingDirectory")
 	}), "workingDirectory is required")
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
+		return inputs.Set("workingDirectory", property.New("network").WithSecret(true))
+	}), "workingDirectory cannot be secret")
+	for _, bad := range []property.Value{
+		property.New(3.0),
+		property.New(true),
+		property.New(property.NewArray([]property.Value{property.New("a")})),
+	} {
+		require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
+			return inputs.Set("variables", property.New(property.NewMap(map[string]property.Value{
+				"environment": property.New("prod"),
+				"replicas":    bad,
+			})))
+		}), "variables.replicas must be a string")
+	}
+	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
+		return inputs.Set("variables", property.New("environment=prod"))
+	}), "variables must be a map of strings")
+	// An unknown variable value passes, like any unknown input.
+	require.NoError(t, construct(func(inputs property.Map) property.Map {
+		return inputs.Set("variables", property.New(property.NewMap(map[string]property.Value{
+			"environment": property.New(property.Computed),
+		})))
+	}))
+	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {
 		return inputs.Set("timeout", property.New("3m"))
 	}), "timeout must be a duration from 5m to 24h")
 	require.ErrorContains(t, construct(func(inputs property.Map) property.Map {

@@ -582,6 +582,13 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := requiredUnlessUnknown(inputs, stringInput(inputs, "workingDirectory"), "workingDirectory"); err != nil {
 			return err
 		}
+		// The service reads the directory as plain text, so a secret one would run Terraform at the repository root.
+		if value, ok := inputs.GetOk("workingDirectory"); ok && value.Secret() {
+			return errors.New("workingDirectory cannot be secret")
+		}
+		if err := validateVariables(inputs); err != nil {
+			return err
+		}
 		if err := validateTimeout(inputs); err != nil {
 			return err
 		}
@@ -635,6 +642,25 @@ func validateInputs(typ string, inputs property.Map) error {
 			return err
 		}
 		return checkEnvironment(inputs)
+	}
+	return nil
+}
+
+// validateVariables refuses a Terraform variable whose value is not a string. The service passes only strings to the
+// run, so any other value would be dropped and Terraform would use the variable's default. Unknown values pass.
+func validateVariables(inputs property.Map) error {
+	value, ok := inputs.GetOk("variables")
+	if !ok || value.IsNull() || value.IsComputed() {
+		return nil
+	}
+	if !value.IsMap() {
+		return errors.New("variables must be a map of strings")
+	}
+	variables := value.AsMap().AsMap()
+	for _, name := range slices.Sorted(maps.Keys(variables)) {
+		if v := variables[name]; !v.IsComputed() && !v.IsString() {
+			return fmt.Errorf("variables.%s must be a string", name)
+		}
 	}
 	return nil
 }
