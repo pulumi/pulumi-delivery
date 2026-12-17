@@ -384,7 +384,7 @@ func TestScheduleValidatesCron(t *testing.T) {
 	}
 	for _, cron := range []string{
 		"0 15 * * 1-5", "0 20 * * 1-4", "*/15 9-17 * * *", "*/5 * * * *", "@daily", "@hourly", "@every 5m", "@every 1h",
-		"0 0 1 1 *", "TZ=Europe/Berlin 0 9 * * *", "CRON_TZ=UTC 0 15 * * 1", "0,30 * * * *", "58,1 3 * * *",
+		"0 0 1 1 *", "TZ=Europe/Berlin 0 9 * * *", "CRON_TZ=UTC 0 15 * * 1", "0,30 * * * *", "58,1 3 * * *", "58,1 3,5 * * *",
 	} {
 		out, err := invoke(cron)
 		require.NoError(t, err, cron)
@@ -396,7 +396,7 @@ func TestScheduleValidatesCron(t *testing.T) {
 			"61 * * * *", "* * * *", "0 15 * *", "0 0 15 * * 1", "0 0 0 15 * * 1-5", "@sometimes", "TZ=UTC", "CRON_TZ=UTC",
 			"TZ=UTC 0 15 * *", "hello",
 		},
-		tooOften:                {"* * * * *", "*/2 * * * *", "0,3 * * * *", "58,1 * * * *", "@every 1m", "@every 299s", "* * * 2 *"},
+		tooOften:                {"* * * * *", "*/2 * * * *", "0,3 * * * *", "58,1 * * * *", "58,1 23,0 * * *", "TZ=Europe/Berlin 58,1 3 * * *", "@every 1m", "@every 299s", "* * * 2 *"},
 		"rule.cron never fires": {"0 0 30 2 *"},
 	} {
 		for _, cron := range crons {
