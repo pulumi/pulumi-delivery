@@ -88,14 +88,14 @@ public final class Rule extends com.pulumi.resources.InvokeArgs {
     }
 
     /**
-     * Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
      * 
      */
     @Import(name="cron")
     private @Nullable String cron;
 
     /**
-     * @return Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * @return Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
      * 
      */
     public Optional<String> cron() {
@@ -377,7 +377,7 @@ public final class Rule extends com.pulumi.resources.InvokeArgs {
         }
 
         /**
-         * @param cron Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+         * @param cron Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
          * 
          * @return builder
          * 

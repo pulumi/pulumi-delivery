@@ -400,7 +400,7 @@ class RuleDict(TypedDict):
     """
     cron: NotRequired[_builtins.str]
     """
-    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
     """
     description: NotRequired[_builtins.str]
     """
@@ -475,7 +475,7 @@ class Rule:
         :param _builtins.str body: HTTP request body, at most 16 KiB. A secret value stays secret.
         :param Mapping[str, Any] context: Optional JSON-like context for a decision rule. Delivery rejects secret values and limits its encoded size to 16 KiB. Do not use it for credentials or other secrets.
         :param _builtins.int count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
-        :param _builtins.str cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        :param _builtins.str cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         :param _builtins.str description: Text for the person who continues a manual gate, for example what to check first.
         :param Mapping[str, _builtins.str] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
         :param _builtins.str interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
@@ -586,7 +586,7 @@ class Rule:
     @pulumi.getter
     def cron(self) -> Optional[_builtins.str]:
         """
-        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         """
         return pulumi.get(self, "cron")
 
@@ -753,7 +753,7 @@ class RuleArgsDict(TypedDict):
     """
     cron: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
-    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+    Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
     """
     description: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -828,7 +828,7 @@ class RuleArgs:
         :param pulumi.Input[_builtins.str] body: HTTP request body, at most 16 KiB. A secret value stays secret.
         :param pulumi.Input[Mapping[str, Any]] context: Optional JSON-like context for a decision rule. Delivery rejects secret values and limits its encoded size to 16 KiB. Do not use it for credentials or other secrets.
         :param pulumi.Input[_builtins.int] count: Number of approvals required. If you omit it or set it to zero, one approval is required. Applies to approval rules.
-        :param pulumi.Input[_builtins.str] cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        :param pulumi.Input[_builtins.str] cron: Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         :param pulumi.Input[_builtins.str] description: Text for the person who continues a manual gate, for example what to check first.
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] headers: HTTP request headers: at most 50 and 8 KiB in total, each name once. Delivery refuses headers that the client sets itself, such as Host, Content-Length and Transfer-Encoding. Secret values stay secret.
         :param pulumi.Input[_builtins.str] interval: Time between HTTP requests, as a Go duration, such as 30s. Use a whole number of seconds. The minimum is 10 seconds and the maximum is 1 hour. The default is 30s. A check can come later when Pulumi Cloud is busy.
@@ -939,7 +939,7 @@ class RuleArgs:
     @pulumi.getter
     def cron(self) -> pulumi.Input[Optional[_builtins.str]]:
         """
-        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         """
         return pulumi.get(self, "cron")
 

@@ -117,7 +117,7 @@ class ScheduleResult:
     @pulumi.getter
     def cron(self) -> Optional[_builtins.str]:
         """
-        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         """
         return pulumi.get(self, "cron")
 
@@ -252,7 +252,7 @@ def schedule(cron: Optional[_builtins.str] = None,
 
     ## Example Usage
 
-    :param _builtins.str cron: A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+    :param _builtins.str cron: A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
     :param _builtins.str description: Text that describes the schedule, for example why releases wait for it.
     :param _builtins.str name: Rule name. If you omit it, Delivery uses schedule. Names must be unique within a gate.
     """
@@ -290,7 +290,7 @@ def schedule_output(cron: pulumi.Input[Optional[_builtins.str]] = None,
 
     ## Example Usage
 
-    :param _builtins.str cron: A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+    :param _builtins.str cron: A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
     :param _builtins.str description: Text that describes the schedule, for example why releases wait for it.
     :param _builtins.str name: Rule name. If you omit it, Delivery uses schedule. Names must be unique within a gate.
     """

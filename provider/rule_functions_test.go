@@ -376,14 +376,42 @@ func TestHTTPMethodSkipsUnknown(t *testing.T) {
 }
 
 func TestScheduleValidatesCron(t *testing.T) {
-	for _, cron := range []string{"0 15 * * 1-5", "0 20 * * 1-4", "*/15 9-17 * * *", "@daily", "@every 1h", "TZ=Europe/Berlin 0 15 * * *", "CRON_TZ=UTC 0 15 * * 1"} {
+	const notStandard = "rule.cron must be a standard cron expression in UTC"
+	const tooOften = "rule.cron must not fire more often than every 5 minutes"
+	invoke := func(cron string) (Rule, error) {
 		resp, err := Schedule{}.Invoke(context.Background(), infer.FunctionRequest[ScheduleArgs]{Input: ScheduleArgs{Cron: cron}})
-		require.NoError(t, err, cron)
-		assert.Equal(t, Rule{Kind: "schedule", Cron: cron}, resp.Output)
+		return resp.Output, err
 	}
-	for _, cron := range []string{"", "0 15 * *", "0 0 15 * * 1", "TZ=UTC 0 15 * *", "TZ=UTC"} {
-		_, err := Schedule{}.Invoke(context.Background(), infer.FunctionRequest[ScheduleArgs]{Input: ScheduleArgs{Cron: cron}})
-		assert.Error(t, err, cron)
+	for _, cron := range []string{
+		"0 15 * * 1-5", "0 20 * * 1-4", "*/15 9-17 * * *", "*/5 * * * *", "@daily", "@hourly", "@every 5m", "@every 1h",
+		"0 0 1 1 *", "TZ=Europe/Berlin 0 9 * * *", "CRON_TZ=UTC 0 15 * * 1", "0,30 * * * *", "58,1 3 * * *",
+	} {
+		out, err := invoke(cron)
+		require.NoError(t, err, cron)
+		assert.Equal(t, Rule{Kind: "schedule", Cron: cron}, out)
+	}
+	for message, crons := range map[string][]string{
+		"rule.cron is required": {""},
+		notStandard: {
+			"61 * * * *", "* * * *", "0 15 * *", "0 0 15 * * 1", "0 0 0 15 * * 1-5", "@sometimes", "TZ=UTC", "CRON_TZ=UTC",
+			"TZ=UTC 0 15 * *", "hello",
+		},
+		tooOften:                {"* * * * *", "*/2 * * * *", "0,3 * * * *", "58,1 * * * *", "@every 1m", "@every 299s", "* * * 2 *"},
+		"rule.cron never fires": {"0 0 30 2 *"},
+	} {
+		for _, cron := range crons {
+			_, err := invoke(cron)
+			assert.ErrorContains(t, err, message, cron)
+			if err != nil && cron != "" {
+				assert.NotContains(t, err.Error(), cron)
+			}
+		}
+	}
+}
+
+func TestValidateCronNeverPanics(t *testing.T) {
+	for _, cron := range []string{"TZ=", "TZ= ", "CRON_TZ=", "CRON_TZ= ", " ", "@", "@every", "@every x", "TZ=Nowhere/Land * * * * *", "\x00", "* * * * * *"} {
+		require.NotPanics(t, func() { _ = validateCron(cron) }, cron)
 	}
 }
 

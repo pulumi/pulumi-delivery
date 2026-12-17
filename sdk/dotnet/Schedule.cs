@@ -70,7 +70,7 @@ namespace Pulumi.Delivery
     public sealed class ScheduleArgs : global::Pulumi.InvokeArgs
     {
         /// <summary>
-        /// A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        /// A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         /// </summary>
         [Input("cron", required: true)]
         public string Cron { get; set; } = null!;
@@ -96,7 +96,7 @@ namespace Pulumi.Delivery
     public sealed class ScheduleInvokeArgs : global::Pulumi.InvokeArgs
     {
         /// <summary>
-        /// A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        /// A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         /// </summary>
         [Input("cron", required: true)]
         public Input<string> Cron { get; set; } = null!;
@@ -140,7 +140,7 @@ namespace Pulumi.Delivery
         /// </summary>
         public readonly int? Count;
         /// <summary>
-        /// Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+        /// Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
         /// </summary>
         public readonly string? Cron;
         /// <summary>

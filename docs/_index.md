@@ -2243,7 +2243,7 @@ Gates are rules in `when`.
 
 #### Schedule gates
 
-`schedule()` takes a `cron` expression and an optional `name` and `description`. The expression is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`. Pulumi Cloud evaluates it in UTC. A schedule must not fire more often than every 5 minutes. The `cron` value must not be a secret.
+`schedule()` takes a `cron` expression and an optional `name` and `description`. The expression is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`. Pulumi Cloud evaluates it in UTC. A schedule must not fire more often than every 5 minutes and must fire at some time. The provider checks this at preview, with the same rule as Pulumi Cloud. The `cron` value must not be a secret.
 
 ```typescript
 const prod = new delivery.Stage("prod", {

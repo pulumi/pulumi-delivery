@@ -16,14 +16,14 @@ public final class SchedulePlainArgs extends com.pulumi.resources.InvokeArgs {
     public static final SchedulePlainArgs Empty = new SchedulePlainArgs();
 
     /**
-     * A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
      * 
      */
     @Import(name="cron", required=true)
     private String cron;
 
     /**
-     * @return A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+     * @return A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
      * 
      */
     public String cron() {
@@ -87,7 +87,7 @@ public final class SchedulePlainArgs extends com.pulumi.resources.InvokeArgs {
         }
 
         /**
-         * @param cron A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes. It must not be a secret.
+         * @param cron A standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
          * 
          * @return builder
          * 

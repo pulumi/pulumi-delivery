@@ -6,10 +6,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/bits"
 	"slices"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/robfig/cron/v3"
 
 	"github.com/pulumi/pulumi-go-provider/infer"
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
@@ -260,24 +263,51 @@ func validateRule(r Rule, d int) error {
 	}
 }
 
-// validateCron checks the shape of a schedule rule's cron expression: a descriptor such as @daily, or five fields after
-// an optional TZ= or CRON_TZ= prefix. Pulumi Cloud parses the expression.
-func validateCron(cron string) error {
-	if err := required("rule.cron", cron); err != nil {
+const minScheduleInterval = 5 * time.Minute
+
+// validateCron applies the rule that Pulumi Cloud applies to the cron expression of a schedule rule: a standard
+// expression that fires at some time and not more often than every 5 minutes.
+func validateCron(expr string) error {
+	if err := required("rule.cron", expr); err != nil {
 		return err
 	}
-	fields := strings.Fields(cron)
-	if len(fields) > 0 && strings.HasPrefix(fields[0], "@") {
-		return nil
+	notStandard := errors.New("rule.cron must be a standard cron expression in UTC: five fields (minute hour day-of-month month day-of-week) or a descriptor such as @daily")
+	tooOften := errors.New("rule.cron must not fire more often than every 5 minutes")
+	if (strings.HasPrefix(expr, "TZ=") || strings.HasPrefix(expr, "CRON_TZ=")) && !strings.Contains(expr, " ") {
+		return notStandard
 	}
-	if len(fields) > 0 && (strings.HasPrefix(fields[0], "TZ=") || strings.HasPrefix(fields[0], "CRON_TZ=")) {
-		fields = fields[1:]
+	schedule, err := cron.ParseStandard(expr)
+	if err != nil {
+		return notStandard
 	}
-	if len(fields) != 5 {
-		return fmt.Errorf(
-			"rule.cron must be a standard cron expression in UTC: five fields (minute hour day-of-month month day-of-week) or a descriptor such as @daily, got %d fields",
-			len(fields),
-		)
+	switch s := schedule.(type) {
+	case cron.ConstantDelaySchedule:
+		if s.Delay < minScheduleInterval {
+			return tooOften
+		}
+	case *cron.SpecSchedule:
+		minutes := s.Minute & (1<<60 - 1)
+		hours := s.Hour & (1<<24 - 1)
+		minGap := int(minScheduleInterval / time.Minute)
+		var near uint64
+		for d := 1; d < minGap; d++ {
+			near |= minutes >> d
+		}
+		if minutes&near != 0 {
+			return tooOften
+		}
+		wrap := 61 - bits.Len64(minutes) + bits.TrailingZeros64(minutes)
+		adjacentHours := hours&((hours>>1|hours<<23)&(1<<24-1)) != 0
+		// A zone other than UTC can make two hours adjacent when daylight saving time changes.
+		utc := s.Location == nil || s.Location == time.UTC || s.Location == time.Local
+		if wrap < minGap && (adjacentHours || !utc) {
+			return tooOften
+		}
+	default:
+		return errors.New("rule.cron is not supported")
+	}
+	if schedule.Next(time.Now()).IsZero() {
+		return errors.New("rule.cron never fires")
 	}
 	return nil
 }
