@@ -110,8 +110,8 @@ func validateWait(interval, requestTimeout, timeout string) error {
 	return nil
 }
 
-// validateRuleValue checks a rule in the raw inputs. It skips what is unknown and looks through secrets, so
-// it does not copy the rule into a plain struct.
+// validateRuleValue checks a rule in the raw inputs, so it does not copy the rule into a plain struct. It skips what
+// is unknown. hidden says that a rule above this one is a secret.
 func validateRuleValue(value property.Value, depth int, hidden bool) error {
 	if value.IsComputed() || value.IsNull() {
 		return nil
