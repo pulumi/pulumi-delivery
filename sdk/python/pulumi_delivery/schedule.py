@@ -248,7 +248,7 @@ def schedule(cron: Optional[_builtins.str] = None,
              name: Optional[_builtins.str] = None,
              opts: Optional[pulumi.InvokeOptions] = None) -> AwaitableScheduleResult:
     """
-    Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+    Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
 
     ## Example Usage
 
@@ -286,7 +286,7 @@ def schedule_output(cron: pulumi.Input[Optional[_builtins.str]] = None,
                     name: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
                     opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[ScheduleResult]:
     """
-    Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+    Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
 
     ## Example Usage
 

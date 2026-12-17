@@ -246,7 +246,7 @@ func TestTheValidatorsSupportExactlyTheRuleKinds(t *testing.T) {
 	for _, kind := range append(slices.Clone(ruleKinds), "unknown") {
 		errs := []error{
 			validateRule(Rule{Kind: kind}, 1),
-			validateRuleValue(property.New(map[string]property.Value{"kind": property.New(kind)}), 1),
+			validateRuleValue(property.New(map[string]property.Value{"kind": property.New(kind)}), 1, false),
 		}
 		for _, err := range errs {
 			unsupported := err != nil && strings.Contains(err.Error(), "unsupported rule kind")
@@ -323,7 +323,7 @@ func TestHTTPLimits(t *testing.T) {
 				}
 			}
 			raw := property.New(property.NewMap(fields))
-			for name, err := range map[string]error{"validateRule": validateRule(rule, 1), "validateRuleValue": validateRuleValue(raw, 1)} {
+			for name, err := range map[string]error{"validateRule": validateRule(rule, 1), "validateRuleValue": validateRuleValue(raw, 1, false)} {
 				if tc.wantErr == "" {
 					assert.NoError(t, err, name)
 				} else {
@@ -354,15 +354,15 @@ func TestRawHTTPRuleRejectsEmptyDurations(t *testing.T) {
 	}
 	for _, name := range []string{"interval", "requestTimeout", "timeout"} {
 		empty := map[string]property.Value{name: property.New("")}
-		assert.ErrorContains(t, validateRuleValue(httpRule(empty), 1), "rule."+name+" must be a positive whole-second")
+		assert.ErrorContains(t, validateRuleValue(httpRule(empty), 1, false), "rule."+name+" must be a positive whole-second")
 		nested := property.New(property.NewMap(map[string]property.Value{
 			"kind":  property.New("all"),
 			"rules": property.New(property.NewArray([]property.Value{httpRule(empty)})),
 		}))
-		assert.ErrorContains(t, validateRuleValue(nested, 1), "rule."+name+" must be a positive whole-second")
-		assert.NoError(t, validateRuleValue(httpRule(map[string]property.Value{name: property.New(property.Null)}), 1))
+		assert.ErrorContains(t, validateRuleValue(nested, 1, false), "rule."+name+" must be a positive whole-second")
+		assert.NoError(t, validateRuleValue(httpRule(map[string]property.Value{name: property.New(property.Null)}), 1, false))
 	}
-	assert.NoError(t, validateRuleValue(httpRule(nil), 1))
+	assert.NoError(t, validateRuleValue(httpRule(nil), 1, false))
 }
 
 func TestHTTPMethodSkipsUnknown(t *testing.T) {
@@ -372,7 +372,7 @@ func TestHTTPMethodSkipsUnknown(t *testing.T) {
 		"successExpression": property.New("status == 200"),
 		"method":            property.New(property.Computed),
 	}))
-	assert.NoError(t, validateRuleValue(raw, 1))
+	assert.NoError(t, validateRuleValue(raw, 1, false))
 }
 
 func TestScheduleValidatesCron(t *testing.T) {
@@ -394,9 +394,47 @@ func TestScheduleRuleValue(t *testing.T) {
 			"cron": cron,
 		}))
 	}
-	require.NoError(t, validateRuleValue(rule(property.New("0 15 * * 1-5")), 1))
-	require.NoError(t, validateRuleValue(rule(property.New(property.Computed)), 1))
-	require.NoError(t, validateRuleValue(rule(property.New("@daily")), 1))
-	assert.Error(t, validateRuleValue(rule(property.New("0 15 * *")), 1))
-	assert.Error(t, validateRuleValue(rule(property.New("0 15 * * 1-5").WithSecret(true)), 1))
+	require.NoError(t, validateRuleValue(rule(property.New("0 15 * * 1-5")), 1, false))
+	require.NoError(t, validateRuleValue(rule(property.New(property.Computed)), 1, false))
+	require.NoError(t, validateRuleValue(rule(property.New("@daily")), 1, false))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * *")), 1, false))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * * 1-5").WithSecret(true)), 1, false))
+}
+
+func TestScheduleRuleInsideSecretRule(t *testing.T) {
+	schedule := property.New(map[string]property.Value{
+		"kind": property.New("schedule"),
+		"cron": property.New("0 15 * * 1-5"),
+	})
+	http := property.New(map[string]property.Value{
+		"kind":              property.New("http"),
+		"url":               property.New("https://example.com/health"),
+		"successExpression": property.New("status == 200"),
+		"headers": property.New(map[string]property.Value{
+			"Authorization": property.New("token").WithSecret(true),
+		}),
+	})
+	all := func(rules property.Value) property.Value {
+		return property.New(map[string]property.Value{"kind": property.New("all"), "rules": rules})
+	}
+	rules := property.New([]property.Value{schedule, http})
+	for _, tc := range []struct {
+		name    string
+		rule    property.Value
+		wantErr bool
+	}{
+		{name: "secret schedule", rule: schedule.WithSecret(true), wantErr: true},
+		{name: "secret all rule", rule: all(rules).WithSecret(true), wantErr: true},
+		{name: "secret rules array", rule: all(rules.WithSecret(true)), wantErr: true},
+		{name: "plain all rule with a secret header", rule: all(rules)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateRuleValue(tc.rule, 1, false)
+			if tc.wantErr {
+				assert.ErrorContains(t, err, "rule.cron must not be a secret")
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
 }

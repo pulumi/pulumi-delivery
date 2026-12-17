@@ -1754,7 +1754,7 @@
       }
     },
     "delivery:index:schedule": {
-      "description": "Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nconst prod = new delivery.Stage(\"prod\", {\n    pipeline,\n    from: [staging],\n    when: delivery.schedule({ cron: \"0 15 * * 1-5\", name: \"weekday-afternoon\" }),\n});\n```",
+      "description": "Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.\n\n## Example Usage\n\n```typescript\nimport * as delivery from \"@pulumi/delivery\";\n\nconst prod = new delivery.Stage(\"prod\", {\n    pipeline,\n    from: [staging],\n    when: delivery.schedule({ cron: \"0 15 * * 1-5\", name: \"weekday-afternoon\" }),\n});\n```",
       "inputs": {
         "description": "Schedule rule settings.",
         "properties": {

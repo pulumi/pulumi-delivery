@@ -2253,7 +2253,35 @@ const prod = new delivery.Stage("prod", {
 });
 ```
 
-The gate passes at a tick for the run that waits at the gate at that moment, which is the newest release. A tick with no waiting run does nothing, and a run that arrives later waits for the next tick. Inside `allOf()`, the rule passes at the first tick at which the other rules already pass. Two schedules inside one `allOf()` pass only at a tick they share, and never if their expressions share none, so use one schedule per `allOf()`. Use `anyOf(schedule, manual)` to let a person release outside the schedule. A paused stage stays closed at a tick. A tick that the service processes late still counts.
+The gate passes at a tick for the run that waits at the gate at that moment, which is the newest release. A tick with no waiting run does nothing, and a run that arrives later waits for the next tick. Inside `allOf()`, the rule passes at the first tick at which the other rules already pass. Two schedules inside one `allOf()` pass only at a tick they share, and never if their expressions share none, so use one schedule per `allOf()`. A paused stage stays closed at a tick. A tick that the service processes late still counts.
+
+To let a person release outside the schedule, combine the schedule with a manual rule in `anyOf()`.
+
+```typescript
+when: delivery.anyOfOutput({
+    rules: [
+        delivery.scheduleOutput({ cron: "0 15 * * 1-5" }),
+        delivery.manualOutput(),
+    ],
+}),
+```
+
+The `cron` must not be a secret, and a schedule rule must not be inside a secret rule either. `httpOutput()` with a secret header makes the whole combined rule a secret, so to combine a schedule with an http rule that holds a secret, write the rule as a plain object and mark only the secret value as a secret.
+
+```typescript
+when: {
+    kind: "all",
+    rules: [
+        { kind: "schedule", cron: "0 15 * * 1-5" },
+        {
+            kind: "http",
+            url: "https://example.com/health",
+            headers: { Authorization: config.requireSecret("token") },
+            successExpression: "status == 200",
+        },
+    ],
+},
+```
 
 #### HTTP gates
 

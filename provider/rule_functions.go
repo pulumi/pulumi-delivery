@@ -112,7 +112,7 @@ func validateWait(interval, requestTimeout, timeout string) error {
 
 // validateRuleValue checks a rule in the raw inputs. It skips what is unknown and looks through secrets, so
 // it does not copy the rule into a plain struct.
-func validateRuleValue(value property.Value, depth int) error {
+func validateRuleValue(value property.Value, depth int, hidden bool) error {
 	if value.IsComputed() || value.IsNull() {
 		return nil
 	}
@@ -123,6 +123,7 @@ func validateRuleValue(value property.Value, depth int) error {
 		return fmt.Errorf("a rule must be an object")
 	}
 	rule := value.AsMap()
+	hidden = hidden || value.Secret()
 	text := func(name string) (string, bool) {
 		v := rule.Get(name)
 		if v.IsString() {
@@ -173,10 +174,13 @@ func validateRuleValue(value property.Value, depth int) error {
 		}
 	case "manual":
 	case "schedule":
+		if rule.Get("cron").Secret() {
+			return fmt.Errorf("rule.cron must not be a secret")
+		}
+		if hidden {
+			return fmt.Errorf("rule.cron must not be a secret: the schedule rule is inside a secret rule. Write the rules as plain objects, so that only the secret value is a secret")
+		}
 		if v, known := text("cron"); known {
-			if rule.Get("cron").Secret() {
-				return fmt.Errorf("rule.cron must not be a secret")
-			}
 			return validateCron(v)
 		}
 	case "decision":
@@ -190,7 +194,7 @@ func validateRuleValue(value property.Value, depth int) error {
 			return fmt.Errorf("%s rule must contain at least one rule", kind)
 		}
 		for _, child := range rules.AsArray().AsSlice() {
-			if err := validateRuleValue(child, depth+1); err != nil {
+			if err := validateRuleValue(child, depth+1, hidden || rules.Secret()); err != nil {
 				return err
 			}
 		}

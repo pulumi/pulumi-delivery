@@ -11,7 +11,7 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+// Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
 //
 // ## Example Usage
 func Schedule(ctx *pulumi.Context, args *ScheduleArgs, opts ...pulumi.InvokeOption) (*ScheduleResult, error) {

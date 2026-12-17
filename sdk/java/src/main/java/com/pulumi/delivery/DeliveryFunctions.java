@@ -340,7 +340,7 @@ public final class DeliveryFunctions {
         return Deployment.getInstance().invokeAsync("delivery:index:manual", TypeShape.of(ManualResult.class), args, Utilities.withVersion(options));
     }
     /**
-     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
      * 
      * ## Example Usage
      * 
@@ -349,7 +349,7 @@ public final class DeliveryFunctions {
         return schedule(args, InvokeOptions.Empty);
     }
     /**
-     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
      * 
      * ## Example Usage
      * 
@@ -358,7 +358,7 @@ public final class DeliveryFunctions {
         return schedulePlain(args, InvokeOptions.Empty);
     }
     /**
-     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
      * 
      * ## Example Usage
      * 
@@ -367,7 +367,7 @@ public final class DeliveryFunctions {
         return Deployment.getInstance().invoke("delivery:index:schedule", TypeShape.of(ScheduleResult.class), args, Utilities.withVersion(options));
     }
     /**
-     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
      * 
      * ## Example Usage
      * 
@@ -376,7 +376,7 @@ public final class DeliveryFunctions {
         return Deployment.getInstance().invoke("delivery:index:schedule", TypeShape.of(ScheduleResult.class), args, Utilities.withVersion(options));
     }
     /**
-     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and anyOf(schedule, manual) lets a person release outside the schedule.
+     * Builds a schedule rule for the when property of a Stage. The rule passes at the times that the cron expression names (in UTC), for the run that waits at the gate at that moment. Combine it with other rules: in allOf() it passes at the first tick at which the other rules already pass, and inside anyOf() with a manual rule it lets a person release outside the schedule.
      * 
      * ## Example Usage
      * 
