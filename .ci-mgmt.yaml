@@ -1,5 +1,4 @@
 provider: delivery
-npmTrustedPublishing: true
 major-version: 0
 providerDefaultBranch: main
 template: generic
