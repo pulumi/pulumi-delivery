@@ -189,6 +189,7 @@ const (
 	RuleKindDecision = RuleKind("decision")
 	RuleKindHttp     = RuleKind("http")
 	RuleKindManual   = RuleKind("manual")
+	RuleKindSchedule = RuleKind("schedule")
 	RuleKindAll      = RuleKind("all")
 	RuleKindAny      = RuleKind("any")
 )
@@ -319,6 +320,7 @@ func (o RuleKindPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pul
 //	RuleKindDecision
 //	RuleKindHttp
 //	RuleKindManual
+//	RuleKindSchedule
 //	RuleKindAll
 //	RuleKindAny
 type RuleKindInput interface {

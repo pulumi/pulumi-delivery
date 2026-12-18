@@ -89,6 +89,21 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
     }
 
     /**
+     * Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+     * 
+     */
+    @Import(name="cron")
+    private @Nullable Output<String> cron;
+
+    /**
+     * @return Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+     * 
+     */
+    public Optional<Output<String>> cron() {
+        return Optional.ofNullable(this.cron);
+    }
+
+    /**
      * Text for the person who continues a manual gate, for example what to check first.
      * 
      */
@@ -134,14 +149,14 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
     }
 
     /**
-     * Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      * 
      */
     @Import(name="kind", required=true)
     private Output<Either<String,RuleKind>> kind;
 
     /**
-     * @return Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * @return Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      * 
      */
     public Output<Either<String,RuleKind>> kind() {
@@ -275,6 +290,7 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         this.body = $.body;
         this.context = $.context;
         this.count = $.count;
+        this.cron = $.cron;
         this.description = $.description;
         this.headers = $.headers;
         this.interval = $.interval;
@@ -402,6 +418,27 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
+         * @param cron Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder cron(@Nullable Output<String> cron) {
+            $.cron = cron;
+            return this;
+        }
+
+        /**
+         * @param cron Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `{@literal @}daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+         * 
+         * @return builder
+         * 
+         */
+        public Builder cron(String cron) {
+            return cron(Output.of(cron));
+        }
+
+        /**
          * @param description Text for the person who continues a manual gate, for example what to check first.
          * 
          * @return builder
@@ -465,7 +502,7 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
          * 
          * @return builder
          * 
@@ -476,7 +513,7 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
          * 
          * @return builder
          * 
@@ -486,7 +523,7 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
          * 
          * @return builder
          * 
@@ -496,7 +533,7 @@ public final class RuleArgs extends com.pulumi.resources.ResourceArgs {
         }
 
         /**
-         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+         * @param kind Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
          * 
          * @return builder
          * 

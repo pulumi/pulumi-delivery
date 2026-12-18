@@ -2234,11 +2234,54 @@ Gates are rules in `when`.
 - `approval()` needs approvals and the Approvals feature.
 - `manual()` waits until someone continues the gate. It works on every plan.
 - `http()` calls a URL at an interval and waits until the response passes a check. See [HTTP gates](#http-gates).
+- `schedule()` passes at the times a cron expression names. See [Schedule gates](#schedule-gates).
 - `allOf()` and `anyOf()` combine rules. You can nest them up to three levels.
 
 `approval()` takes `approvers` (user names or team names) and `count`. Anyone eligible can approve, including the person who started the run or pushed the commit. If you name no approvers, anyone with the `pipeline:approve` permission on the pipeline stack can approve, which Stack Write and Stack Admin grant. Only someone the approval accepts can reject it. A name that matches no user or team keeps the gate waiting. An approval gate shows a preview of the stack updates. The preview can be partial, and "Not available" is not the same as "no changes".
 
 `manual()` takes an optional `name` and `description`, as the other rules do. The default name is `manual`. Names are unique within a gate. The console shows the description to the person who continues the gate. Use `approval()` when named people must approve or you need several approvals. Otherwise use `manual()`.
+
+#### Schedule gates
+
+`schedule()` takes a `cron` expression and an optional `name` and `description`. The expression is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`. Pulumi Cloud evaluates it in UTC. A schedule must not fire more often than every 5 minutes and must fire at some time. The provider checks this at preview, with the same rule as Pulumi Cloud. The `cron` value must not be a secret.
+
+```typescript
+const prod = new delivery.Stage("prod", {
+    pipeline,
+    from: [staging],
+    when: delivery.schedule({ cron: "0 15 * * 1-5" }),
+});
+```
+
+The gate passes at a tick for the run that waits at the gate at that moment, which is the newest release. A tick with no waiting run does nothing, and a run that arrives later waits for the next tick. Inside `allOf()`, the rule passes at the first tick at which the other rules already pass. Two schedules inside one `allOf()` pass only at a tick they share, and never if their expressions share none, so use one schedule per `allOf()`. A paused stage stays closed at a tick. A tick that the service processes late still counts.
+
+To let a person release outside the schedule, combine the schedule with a manual rule in `anyOf()`.
+
+```typescript
+when: delivery.anyOfOutput({
+    rules: [
+        delivery.scheduleOutput({ cron: "0 15 * * 1-5" }),
+        delivery.manualOutput(),
+    ],
+}),
+```
+
+The `cron` must not be a secret, and a schedule rule must not be inside a secret rule either. `httpOutput()` with a secret header makes the whole combined rule a secret, so to combine a schedule with an http rule that holds a secret, write the rule as a plain object and mark only the secret value as a secret.
+
+```typescript
+when: {
+    kind: "all",
+    rules: [
+        { kind: "schedule", cron: "0 15 * * 1-5" },
+        {
+            kind: "http",
+            url: "https://example.com/health",
+            headers: { Authorization: config.requireSecret("token") },
+            successExpression: "status == 200",
+        },
+    ],
+},
+```
 
 #### HTTP gates
 

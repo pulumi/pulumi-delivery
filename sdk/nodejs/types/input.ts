@@ -117,6 +117,10 @@ export interface Rule {
      */
     count?: number;
     /**
+     * Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+     */
+    cron?: string;
+    /**
      * Text for the person who continues a manual gate, for example what to check first.
      */
     description?: string;
@@ -129,7 +133,7 @@ export interface Rule {
      */
     interval?: string;
     /**
-     * Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      */
     kind: string | enums.RuleKind;
     /**
@@ -187,6 +191,10 @@ export interface RuleArgs {
      */
     count?: pulumi.Input<number | undefined>;
     /**
+     * Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+     */
+    cron?: pulumi.Input<string | undefined>;
+    /**
      * Text for the person who continues a manual gate, for example what to check first.
      */
     description?: pulumi.Input<string | undefined>;
@@ -199,7 +207,7 @@ export interface RuleArgs {
      */
     interval?: pulumi.Input<string | undefined>;
     /**
-     * Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+     * Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
      */
     kind: pulumi.Input<string | enums.RuleKind>;
     /**

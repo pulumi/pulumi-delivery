@@ -100,6 +100,11 @@ export type Runner = import("./runner").Runner;
 export const Runner: typeof import("./runner").Runner = null as any;
 utilities.lazyLoad(exports, ["Runner"], () => require("./runner"));
 
+export { ScheduleArgs, ScheduleResult, ScheduleOutputArgs } from "./schedule";
+export const schedule: typeof import("./schedule").schedule = null as any;
+export const scheduleOutput: typeof import("./schedule").scheduleOutput = null as any;
+utilities.lazyLoad(exports, ["schedule","scheduleOutput"], () => require("./schedule"));
+
 export { StacksArgs } from "./stacks";
 export type Stacks = import("./stacks").Stacks;
 export const Stacks: typeof import("./stacks").Stacks = null as any;

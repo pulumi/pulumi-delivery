@@ -6,9 +6,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/bits"
 	"slices"
 	"sort"
+	"strings"
 	"time"
+
+	"github.com/robfig/cron/v3"
 
 	"github.com/pulumi/pulumi-go-provider/infer"
 	"github.com/pulumi/pulumi/sdk/v3/go/property"
@@ -52,6 +56,7 @@ type Rule struct {
 	Interval          string            `pulumi:"interval,optional"`
 	RequestTimeout    string            `pulumi:"requestTimeout,optional"`
 	Timeout           string            `pulumi:"timeout,optional"`
+	Cron              string            `pulumi:"cron,optional"`
 	Rules             []Rule            `pulumi:"rules,optional"`
 	// Description tells the person who continues a manual gate what to check.
 	Description string                      `pulumi:"description,optional"`
@@ -108,9 +113,9 @@ func validateWait(interval, requestTimeout, timeout string) error {
 	return nil
 }
 
-// validateRuleValue checks a rule in the raw inputs. It skips what is unknown and looks through secrets, so
-// it does not copy the rule into a plain struct.
-func validateRuleValue(value property.Value, depth int) error {
+// validateRuleValue checks a rule in the raw inputs, so it does not copy the rule into a plain struct. It skips what
+// is unknown. hidden says that a rule above this one is a secret.
+func validateRuleValue(value property.Value, depth int, hidden bool) error {
 	if value.IsComputed() || value.IsNull() {
 		return nil
 	}
@@ -121,6 +126,7 @@ func validateRuleValue(value property.Value, depth int) error {
 		return fmt.Errorf("a rule must be an object")
 	}
 	rule := value.AsMap()
+	hidden = hidden || value.Secret()
 	text := func(name string) (string, bool) {
 		v := rule.Get(name)
 		if v.IsString() {
@@ -170,6 +176,16 @@ func validateRuleValue(value property.Value, depth int) error {
 			return err
 		}
 	case "manual":
+	case "schedule":
+		if rule.Get("cron").Secret() {
+			return fmt.Errorf("rule.cron must not be a secret")
+		}
+		if hidden {
+			return fmt.Errorf("rule.cron must not be a secret: the schedule rule is inside a secret rule. Write the rules as plain objects, so that only the secret value is a secret")
+		}
+		if v, known := text("cron"); known {
+			return validateCron(v)
+		}
 	case "decision":
 		return validateDecisionValue(rule)
 	case "all", "any":
@@ -181,7 +197,7 @@ func validateRuleValue(value property.Value, depth int) error {
 			return fmt.Errorf("%s rule must contain at least one rule", kind)
 		}
 		for _, child := range rules.AsArray().AsSlice() {
-			if err := validateRuleValue(child, depth+1); err != nil {
+			if err := validateRuleValue(child, depth+1, hidden || rules.Secret()); err != nil {
 				return err
 			}
 		}
@@ -228,6 +244,8 @@ func validateRule(r Rule, d int) error {
 		return validateWait(r.Interval, r.RequestTimeout, r.Timeout)
 	case "manual":
 		return nil
+	case "schedule":
+		return validateCron(r.Cron)
 	case "decision":
 		return validateDecision(r)
 	case "all", "any":
@@ -243,6 +261,55 @@ func validateRule(r Rule, d int) error {
 	default:
 		return fmt.Errorf("unsupported rule kind %q", r.Kind)
 	}
+}
+
+const minScheduleInterval = 5 * time.Minute
+
+// validateCron applies the rule that Pulumi Cloud applies to the cron expression of a schedule rule: a standard
+// expression that fires at some time and not more often than every 5 minutes.
+func validateCron(expr string) error {
+	if err := required("rule.cron", expr); err != nil {
+		return err
+	}
+	notStandard := errors.New("rule.cron must be a standard cron expression in UTC: five fields (minute hour day-of-month month day-of-week) or a descriptor such as @daily")
+	tooOften := errors.New("rule.cron must not fire more often than every 5 minutes")
+	if (strings.HasPrefix(expr, "TZ=") || strings.HasPrefix(expr, "CRON_TZ=")) && !strings.Contains(expr, " ") {
+		return notStandard
+	}
+	schedule, err := cron.ParseStandard(expr)
+	if err != nil {
+		return notStandard
+	}
+	switch s := schedule.(type) {
+	case cron.ConstantDelaySchedule:
+		if s.Delay < minScheduleInterval {
+			return tooOften
+		}
+	case *cron.SpecSchedule:
+		minutes := s.Minute & (1<<60 - 1)
+		hours := s.Hour & (1<<24 - 1)
+		minGap := int(minScheduleInterval / time.Minute)
+		var near uint64
+		for d := 1; d < minGap; d++ {
+			near |= minutes >> d
+		}
+		if minutes&near != 0 {
+			return tooOften
+		}
+		wrap := 61 - bits.Len64(minutes) + bits.TrailingZeros64(minutes)
+		adjacentHours := hours&((hours>>1|hours<<23)&(1<<24-1)) != 0
+		// A zone other than UTC can make two hours adjacent when daylight saving time changes.
+		utc := s.Location == nil || s.Location == time.UTC || s.Location == time.Local
+		if wrap < minGap && (adjacentHours || !utc) {
+			return tooOften
+		}
+	default:
+		return errors.New("rule.cron is not supported")
+	}
+	if schedule.Next(time.Now()).IsZero() {
+		return errors.New("rule.cron never fires")
+	}
+	return nil
 }
 
 func validateDecision(r Rule) error {
@@ -395,6 +462,22 @@ type Manual struct{}
 type ManualArgs struct {
 	Name        string `pulumi:"name,optional"`
 	Description string `pulumi:"description,optional"`
+}
+
+type Schedule struct{}
+type ScheduleArgs struct {
+	Name        string `pulumi:"name,optional"`
+	Description string `pulumi:"description,optional"`
+	Cron        string `pulumi:"cron"`
+}
+
+func (Schedule) Invoke(ctx context.Context, req infer.FunctionRequest[ScheduleArgs]) (infer.FunctionResponse[Rule], error) {
+	a := req.Input
+	rule := Rule{Kind: "schedule", Name: a.Name, Description: a.Description, Cron: a.Cron}
+	if err := validateRule(rule, 1); err != nil {
+		return infer.FunctionResponse[Rule]{}, err
+	}
+	return infer.FunctionResponse[Rule]{Output: rule}, nil
 }
 
 type Decision struct{}

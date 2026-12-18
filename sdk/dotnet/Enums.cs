@@ -55,6 +55,7 @@ namespace Pulumi.Delivery
         public static RuleKind Decision { get; } = new RuleKind("decision");
         public static RuleKind Http { get; } = new RuleKind("http");
         public static RuleKind Manual { get; } = new RuleKind("manual");
+        public static RuleKind Schedule { get; } = new RuleKind("schedule");
         public static RuleKind All { get; } = new RuleKind("all");
         public static RuleKind Any { get; } = new RuleKind("any");
 

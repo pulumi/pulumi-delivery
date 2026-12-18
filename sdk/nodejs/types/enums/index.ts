@@ -17,6 +17,7 @@ export const RuleKind = {
     Decision: "decision",
     Http: "http",
     Manual: "manual",
+    Schedule: "schedule",
     All: "all",
     Any: "any",
 } as const;

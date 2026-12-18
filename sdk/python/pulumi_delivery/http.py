@@ -28,7 +28,7 @@ class HttpResult:
     """
     Rule that a release must pass to enter a stage. A rule can contain other rules, up to three levels deep.
     """
-    def __init__(__self__, approvers=None, body=None, context=None, count=None, description=None, headers=None, interval=None, kind=None, method=None, name=None, questions=None, request_timeout=None, rules=None, success_expression=None, timeout=None, url=None):
+    def __init__(__self__, approvers=None, body=None, context=None, count=None, cron=None, description=None, headers=None, interval=None, kind=None, method=None, name=None, questions=None, request_timeout=None, rules=None, success_expression=None, timeout=None, url=None):
         if approvers and not isinstance(approvers, list):
             raise TypeError("Expected argument 'approvers' to be a list")
         pulumi.set(__self__, "approvers", approvers)
@@ -41,6 +41,9 @@ class HttpResult:
         if count and not isinstance(count, int):
             raise TypeError("Expected argument 'count' to be a int")
         pulumi.set(__self__, "count", count)
+        if cron and not isinstance(cron, str):
+            raise TypeError("Expected argument 'cron' to be a str")
+        pulumi.set(__self__, "cron", cron)
         if description and not isinstance(description, str):
             raise TypeError("Expected argument 'description' to be a str")
         pulumi.set(__self__, "description", description)
@@ -112,6 +115,14 @@ class HttpResult:
 
     @_builtins.property
     @pulumi.getter
+    def cron(self) -> Optional[_builtins.str]:
+        """
+        Cron expression of a schedule rule. Required for schedule rules. It is a standard cron expression: five fields (minute hour day-of-month month day-of-week) or a descriptor such as `@daily`, for example `0 15 * * 1-5`. It is evaluated in UTC. It must not fire more often than every 5 minutes, and it must fire at some time. The provider checks this at preview. It must not be a secret.
+        """
+        return pulumi.get(self, "cron")
+
+    @_builtins.property
+    @pulumi.getter
     def description(self) -> Optional[_builtins.str]:
         """
         Text for the person who continues a manual gate, for example what to check first.
@@ -138,7 +149,7 @@ class HttpResult:
     @pulumi.getter
     def kind(self) -> _builtins.str:
         """
-        Kind of the rule. Valid values are approval, decision, http, manual, all, and any.
+        Kind of the rule. Valid values are approval, decision, http, manual, schedule, all, and any.
         """
         return pulumi.get(self, "kind")
 
@@ -217,6 +228,7 @@ class AwaitableHttpResult(HttpResult):
             body=self.body,
             context=self.context,
             count=self.count,
+            cron=self.cron,
             description=self.description,
             headers=self.headers,
             interval=self.interval,
@@ -274,6 +286,7 @@ def http(body: Optional[_builtins.str] = None,
         body=pulumi.get(__ret__, 'body'),
         context=pulumi.get(__ret__, 'context'),
         count=pulumi.get(__ret__, 'count'),
+        cron=pulumi.get(__ret__, 'cron'),
         description=pulumi.get(__ret__, 'description'),
         headers=pulumi.get(__ret__, 'headers'),
         interval=pulumi.get(__ret__, 'interval'),
@@ -328,6 +341,7 @@ def http_output(body: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
         body=pulumi.get(__response__, 'body'),
         context=pulumi.get(__response__, 'context'),
         count=pulumi.get(__response__, 'count'),
+        cron=pulumi.get(__response__, 'cron'),
         description=pulumi.get(__response__, 'description'),
         headers=pulumi.get(__response__, 'headers'),
         interval=pulumi.get(__response__, 'interval'),

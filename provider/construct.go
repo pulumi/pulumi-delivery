@@ -557,7 +557,7 @@ func validateInputs(typ string, inputs property.Map) error {
 		if err := validateServicePrincipal(inputs); err != nil {
 			return err
 		}
-		return validateRuleValue(inputs.Get("when"), 1)
+		return validateRuleValue(inputs.Get("when"), 1, false)
 	case typeStacks:
 		return validateStacks(inputs)
 	case typeTerraformWorkspace:

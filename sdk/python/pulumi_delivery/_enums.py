@@ -30,5 +30,6 @@ class RuleKind(_builtins.str, Enum):
     DECISION = "decision"
     HTTP = "http"
     MANUAL = "manual"
+    SCHEDULE = "schedule"
     ALL = "all"
     ANY = "any"

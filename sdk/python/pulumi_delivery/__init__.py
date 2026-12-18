@@ -26,6 +26,7 @@ from .pipeline import *
 from .pipeline_source import *
 from .provider import *
 from .runner import *
+from .schedule import *
 from .stacks import *
 from .stage import *
 from .terraform_workspace import *

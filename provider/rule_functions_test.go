@@ -246,7 +246,7 @@ func TestTheValidatorsSupportExactlyTheRuleKinds(t *testing.T) {
 	for _, kind := range append(slices.Clone(ruleKinds), "unknown") {
 		errs := []error{
 			validateRule(Rule{Kind: kind}, 1),
-			validateRuleValue(property.New(map[string]property.Value{"kind": property.New(kind)}), 1),
+			validateRuleValue(property.New(map[string]property.Value{"kind": property.New(kind)}), 1, false),
 		}
 		for _, err := range errs {
 			unsupported := err != nil && strings.Contains(err.Error(), "unsupported rule kind")
@@ -323,7 +323,7 @@ func TestHTTPLimits(t *testing.T) {
 				}
 			}
 			raw := property.New(property.NewMap(fields))
-			for name, err := range map[string]error{"validateRule": validateRule(rule, 1), "validateRuleValue": validateRuleValue(raw, 1)} {
+			for name, err := range map[string]error{"validateRule": validateRule(rule, 1), "validateRuleValue": validateRuleValue(raw, 1, false)} {
 				if tc.wantErr == "" {
 					assert.NoError(t, err, name)
 				} else {
@@ -354,15 +354,15 @@ func TestRawHTTPRuleRejectsEmptyDurations(t *testing.T) {
 	}
 	for _, name := range []string{"interval", "requestTimeout", "timeout"} {
 		empty := map[string]property.Value{name: property.New("")}
-		assert.ErrorContains(t, validateRuleValue(httpRule(empty), 1), "rule."+name+" must be a positive whole-second")
+		assert.ErrorContains(t, validateRuleValue(httpRule(empty), 1, false), "rule."+name+" must be a positive whole-second")
 		nested := property.New(property.NewMap(map[string]property.Value{
 			"kind":  property.New("all"),
 			"rules": property.New(property.NewArray([]property.Value{httpRule(empty)})),
 		}))
-		assert.ErrorContains(t, validateRuleValue(nested, 1), "rule."+name+" must be a positive whole-second")
-		assert.NoError(t, validateRuleValue(httpRule(map[string]property.Value{name: property.New(property.Null)}), 1))
+		assert.ErrorContains(t, validateRuleValue(nested, 1, false), "rule."+name+" must be a positive whole-second")
+		assert.NoError(t, validateRuleValue(httpRule(map[string]property.Value{name: property.New(property.Null)}), 1, false))
 	}
-	assert.NoError(t, validateRuleValue(httpRule(nil), 1))
+	assert.NoError(t, validateRuleValue(httpRule(nil), 1, false))
 }
 
 func TestHTTPMethodSkipsUnknown(t *testing.T) {
@@ -372,5 +372,97 @@ func TestHTTPMethodSkipsUnknown(t *testing.T) {
 		"successExpression": property.New("status == 200"),
 		"method":            property.New(property.Computed),
 	}))
-	assert.NoError(t, validateRuleValue(raw, 1))
+	assert.NoError(t, validateRuleValue(raw, 1, false))
+}
+
+func TestScheduleValidatesCron(t *testing.T) {
+	const notStandard = "rule.cron must be a standard cron expression in UTC"
+	const tooOften = "rule.cron must not fire more often than every 5 minutes"
+	invoke := func(cron string) (Rule, error) {
+		resp, err := Schedule{}.Invoke(context.Background(), infer.FunctionRequest[ScheduleArgs]{Input: ScheduleArgs{Cron: cron}})
+		return resp.Output, err
+	}
+	for _, cron := range []string{
+		"0 15 * * 1-5", "0 20 * * 1-4", "*/15 9-17 * * *", "*/5 * * * *", "@daily", "@hourly", "@every 5m", "@every 1h",
+		"0 0 1 1 *", "TZ=Europe/Berlin 0 9 * * *", "CRON_TZ=UTC 0 15 * * 1", "0,30 * * * *", "58,1 3 * * *", "58,1 3,5 * * *",
+	} {
+		out, err := invoke(cron)
+		require.NoError(t, err, cron)
+		assert.Equal(t, Rule{Kind: "schedule", Cron: cron}, out)
+	}
+	for message, crons := range map[string][]string{
+		"rule.cron is required": {""},
+		notStandard: {
+			"61 * * * *", "* * * *", "0 15 * *", "0 0 15 * * 1", "0 0 0 15 * * 1-5", "@sometimes", "TZ=UTC", "CRON_TZ=UTC",
+			"TZ=UTC 0 15 * *", "hello",
+		},
+		tooOften:                {"* * * * *", "*/2 * * * *", "0,3 * * * *", "58,1 * * * *", "58,1 23,0 * * *", "TZ=Europe/Berlin 58,1 3 * * *", "@every 1m", "@every 299s", "* * * 2 *"},
+		"rule.cron never fires": {"0 0 30 2 *"},
+	} {
+		for _, cron := range crons {
+			_, err := invoke(cron)
+			assert.ErrorContains(t, err, message, cron)
+			if err != nil && cron != "" {
+				assert.NotContains(t, err.Error(), cron)
+			}
+		}
+	}
+}
+
+func TestValidateCronNeverPanics(t *testing.T) {
+	for _, cron := range []string{"TZ=", "TZ= ", "CRON_TZ=", "CRON_TZ= ", " ", "@", "@every", "@every x", "TZ=Nowhere/Land * * * * *", "\x00", "* * * * * *"} {
+		require.NotPanics(t, func() { _ = validateCron(cron) }, cron)
+	}
+}
+
+func TestScheduleRuleValue(t *testing.T) {
+	rule := func(cron property.Value) property.Value {
+		return property.New(property.NewMap(map[string]property.Value{
+			"kind": property.New("schedule"),
+			"cron": cron,
+		}))
+	}
+	require.NoError(t, validateRuleValue(rule(property.New("0 15 * * 1-5")), 1, false))
+	require.NoError(t, validateRuleValue(rule(property.New(property.Computed)), 1, false))
+	require.NoError(t, validateRuleValue(rule(property.New("@daily")), 1, false))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * *")), 1, false))
+	assert.Error(t, validateRuleValue(rule(property.New("0 15 * * 1-5").WithSecret(true)), 1, false))
+}
+
+func TestScheduleRuleInsideSecretRule(t *testing.T) {
+	schedule := property.New(map[string]property.Value{
+		"kind": property.New("schedule"),
+		"cron": property.New("0 15 * * 1-5"),
+	})
+	http := property.New(map[string]property.Value{
+		"kind":              property.New("http"),
+		"url":               property.New("https://example.com/health"),
+		"successExpression": property.New("status == 200"),
+		"headers": property.New(map[string]property.Value{
+			"Authorization": property.New("token").WithSecret(true),
+		}),
+	})
+	all := func(rules property.Value) property.Value {
+		return property.New(map[string]property.Value{"kind": property.New("all"), "rules": rules})
+	}
+	rules := property.New([]property.Value{schedule, http})
+	for _, tc := range []struct {
+		name    string
+		rule    property.Value
+		wantErr bool
+	}{
+		{name: "secret schedule", rule: schedule.WithSecret(true), wantErr: true},
+		{name: "secret all rule", rule: all(rules).WithSecret(true), wantErr: true},
+		{name: "secret rules array", rule: all(rules.WithSecret(true)), wantErr: true},
+		{name: "plain all rule with a secret header", rule: all(rules)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateRuleValue(tc.rule, 1, false)
+			if tc.wantErr {
+				assert.ErrorContains(t, err, "rule.cron must not be a secret")
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
 }

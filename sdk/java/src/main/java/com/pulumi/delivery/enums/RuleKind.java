@@ -18,6 +18,7 @@ import java.util.StringJoiner;
         Decision("decision"),
         Http("http"),
         Manual("manual"),
+        Schedule("schedule"),
         All("all"),
         Any("any");
 
