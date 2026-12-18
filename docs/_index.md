@@ -2089,7 +2089,7 @@ A job writes its outputs as a JSON object, at most 1 MiB, to the file that `DELI
 
 ### Runner settings
 
-A `Job` and each entry of a `Stacks` member accept two settings for the runner.
+A `Job` and each entry of a `Stacks` member accept these settings for the runner. To choose the runner pool, see [Runners](#runners).
 
 - `image` sets the container image the member runs in. The default is the Pulumi image. Use it to pin the Pulumi CLI or language versions, for example `pulumi/pulumi-nodejs:3.272.0`. The image needs `bash`, `curl`, `gzip` and the Pulumi CLI on `PATH`. For a private registry, set `image.credentials` with a `username` and a `password`. The password is a secret.
 - `preRunCommands` is a list of bash commands. They run in the project directory after the dependencies are installed and before the Pulumi command or the command of the job. Each command runs as its own step, so environment changes do not carry over.
@@ -2208,7 +2208,209 @@ resource "delivery_job" "smoke" {
 
 {{< /chooser >}}
 
-A `Job` also accepts `runner`, like a `Stacks` entry. On a `Pipeline`, `runner` is the pool that runs the pipeline program.
+### Runners
+
+By default, a member runs on Pulumi's hosted runners. `runner` runs a `Job` or a `Stacks` entry on one of the organization's [customer-managed runner pools](https://www.pulumi.com/docs/administration/concepts/customer-managed-runners/) instead, for example to reach resources in a private network.
+
+`runner` takes a `Runner` resource, not a string. The `pool` of a `Runner` is the name of the pool, not its ID. Several members can use the same `Runner`.
+
+{{< chooser language "typescript,python,go,csharp,java,yaml,hcl" >}}
+
+{{% choosable language typescript %}}
+
+```typescript
+const privateRunner = new delivery.Runner("private", { pool: "private-network" });
+
+new delivery.Job("migrate", {
+    stage: dev,
+    source: code,
+    directory: "db",
+    command: "./migrate.sh",
+    runner: privateRunner,
+});
+
+new delivery.Stacks("services", {
+    stage: dev,
+    stacks: {
+        api: { stack: "shop-api/dev", source: code, directory: "api", runner: privateRunner },
+    },
+});
+```
+
+{{% /choosable %}}
+
+{{% choosable language python %}}
+
+```python
+private_runner = delivery.Runner("private", pool="private-network")
+
+delivery.Job(
+    "migrate",
+    stage=dev,
+    source=code,
+    directory="db",
+    command="./migrate.sh",
+    runner=private_runner,
+)
+
+delivery.Stacks(
+    "services",
+    stage=dev,
+    stacks={
+        "api": {"stack": "shop-api/dev", "source": code, "directory": "api", "runner": private_runner},
+    },
+)
+```
+
+{{% /choosable %}}
+
+{{% choosable language go %}}
+
+```go
+privateRunner, err := delivery.NewRunner(ctx, "private", &delivery.RunnerArgs{
+	Pool: pulumi.String("private-network"),
+})
+if err != nil {
+	return err
+}
+_, err = delivery.NewJob(ctx, "migrate", &delivery.JobArgs{
+	Stage:     dev,
+	Source:    code,
+	Directory: pulumi.String("db"),
+	Command:   pulumi.String("./migrate.sh"),
+	Runner:    privateRunner,
+})
+if err != nil {
+	return err
+}
+_, err = delivery.NewStacks(ctx, "services", &delivery.StacksArgs{
+	Stage: dev,
+	Stacks: delivery.StacksEntryMap{
+		"api": delivery.StacksEntryArgs{Stack: pulumi.String("shop-api/dev"), Source: code, Directory: pulumi.String("api"), Runner: privateRunner},
+	},
+})
+```
+
+{{% /choosable %}}
+
+{{% choosable language csharp %}}
+
+```csharp
+var privateRunner = new Runner("private", new RunnerArgs { Pool = "private-network" });
+
+new Job("migrate", new JobArgs
+{
+    Stage = dev,
+    Source = code,
+    Directory = "db",
+    Command = "./migrate.sh",
+    Runner = privateRunner,
+});
+
+new Stacks("services", new StacksArgs
+{
+    Stage = dev,
+    Stacks =
+    {
+        ["api"] = new StacksEntryArgs { Stack = "shop-api/dev", Source = code, Directory = "api", Runner = privateRunner },
+    },
+});
+```
+
+{{% /choosable %}}
+
+{{% choosable language java %}}
+
+```java
+var privateRunner = new Runner("private", RunnerArgs.builder()
+    .pool("private-network")
+    .build());
+
+new Job("migrate", JobArgs.builder()
+    .stage(dev)
+    .source(code)
+    .directory("db")
+    .command("./migrate.sh")
+    .runner(privateRunner)
+    .build());
+
+new Stacks("services", StacksArgs.builder()
+    .stage(dev)
+    .stacks(Map.of(
+        "api", StacksEntryArgs.builder().stack("shop-api/dev").source(code).directory("api").runner(privateRunner).build()))
+    .build());
+```
+
+{{% /choosable %}}
+
+{{% choosable language yaml %}}
+
+```yaml
+privateRunner:
+  type: delivery:Runner
+  properties:
+    pool: private-network
+migrate:
+  type: delivery:Job
+  properties:
+    stage: ${dev}
+    source: ${code}
+    directory: db
+    command: ./migrate.sh
+    runner: ${privateRunner}
+services:
+  type: delivery:Stacks
+  properties:
+    stage: ${dev}
+    stacks:
+      api:
+        stack: shop-api/dev
+        source: ${code}
+        directory: api
+        runner: ${privateRunner}
+```
+
+{{% /choosable %}}
+
+{{% choosable language hcl %}}
+
+```hcl
+resource "delivery_runner" "private" {
+  pool = "private-network"
+}
+
+resource "delivery_job" "migrate" {
+  stage     = delivery_stage.dev
+  source    = delivery_git_hub_source.code
+  directory = "db"
+  command   = "./migrate.sh"
+  runner    = delivery_runner.private
+}
+
+resource "delivery_stacks" "services" {
+  stage = delivery_stage.dev
+  stacks = {
+    api = {
+      stack     = "shop-api/dev"
+      source    = delivery_git_hub_source.code
+      directory = "api"
+      runner    = delivery_runner.private
+    }
+  }
+}
+```
+
+{{% /choosable %}}
+
+{{< /chooser >}}
+
+The rules:
+
+- The pool must exist in the organization of the pipeline. Create it as described in [Set up customer-managed runners](https://www.pulumi.com/docs/administration/guides/customer-managed-runners/), or with the REST API: `POST /api/orgs/{org}/agent-pools` with `{"name": "<pool-name>"}` returns the pool and its token.
+- The pool needs an agent of v2.5.0 or later. Pulumi Delivery work reaches the agent as placed work, which earlier agents do not run. The agent's `enabled_workflow_types` setting does not apply to it.
+- A member without `runner` runs on the organization's default runner pool. When the organization has no default pool, it runs on Pulumi's hosted runners.
+- When no agent of the pool is online, the member stays `queued` until one comes online.
+- Each agent runs one Delivery job or stack update at a time, shared with Discovery scans and policy evaluations. Add agents to the pool to run more at once.
 
 ### Environment variables
 
